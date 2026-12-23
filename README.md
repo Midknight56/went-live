@@ -30,7 +30,7 @@ The trigger is the customer's own stack, not a person remembering. The deal move
 
 Two diagrams show the systems and the one approval point: [architecture](https://github.com/Midknight56/went-live/blob/main/docs/pictures/architecture.png) and [flow](https://github.com/Midknight56/went-live/blob/main/docs/pictures/flow.png). The flow shows two zones: before the yes, Went Live only reads from Partner Central, and after the yes is the only place anything is written. The film is linked at the top. Built from 21 to 23 December 2026.
 
-Film (2:49): https://www.youtube.com/watch?v=rWQtECsa0Sw
+Film (2:49): https://www.youtube.com/watch?v=4bR2sSHHvLk
 
 Try it in the browser, no login, nothing to install: https://went-live-walk.pages.dev/
 
