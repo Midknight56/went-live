@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="crumbs"><a class="tap" href="/">Launch board</a></p>
+<h1>About</h1>
+<section class="panel" data-testid="about">
+  <h2>What this is</h2>
+  <p>Went Live marks a deal Launched in AWS Partner Central when the customer's stack is live. A person says yes first. Nothing is written without a name.</p>
+  {% if demo %}
+  <h2>About the data on these pages</h2>
+  {% if showcase %}
+  <p data-testid="about-demo">The company names on these pages are invented. Their emails use example.com. The opportunities live in a stand in for Partner Central, and the agent's words are a fixed script. The code is the same code that runs on the real Sandbox.</p>
+  {% else %}
+  <p data-testid="about-demo">These pages show demo data. The companies are invented and every name ends with (fictional). Their emails use example.com. The opportunities live in a stand in for Partner Central, and the agent's words are a fixed script. The code is the same code that runs on the real Sandbox.</p>
+  {% endif %}
+  {% else %}
+  <h2>About the data on these pages</h2>
+  <p data-testid="about-live">These pages read the real Partner Central Sandbox. The board and the meter come from its opportunities. The agent's words come from the AWS agent and are labelled so. Company names in the Sandbox are invented.</p>
+  {% endif %}
+  <h2>What runs on real data in the film</h2>
+  <p>The film mixes two kinds of data. These steps run on real data: the stack wentlive-a in our own AWS account (made for the film and deleted after), the proof Went Live writes from that stack, the question to the AWS Partner Central agent and its answer, and AWS's own words about what is still missing. The tier numbers on AWS's page were read from that page on the day of the take, and 5 of 5 matched.</p>
+  <p>These steps run on synthetic data, in a copy of the Partner Central side that runs in memory: the board with its deals, the one yes, the write and the read back, the receipt with the LAUNCHED stamp, the meter counting a launched deal, and the closing board. The customer names there are invented. The reason is AWS's own answer. The Sandbox lists 0 solutions to attach to a deal, and AWS refuses the Launched stage with these words: "Specify a valid solution before moving the opportunity to "Committed" or "Launched" stage. "Other" is not an acceptable value as a solution offered once a deal has progressed beyond Business Validation."</p>
+  <h2>Numbers</h2>
+  <p>The tier meter counts launched deals from your own records. AWS decides tiers.</p>
+</section>
+{% endblock %}

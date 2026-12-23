@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="crumbs"><a href="/">Launch board</a> · <a href="/launch/{{ launch_id }}">The card</a></p>
+<h1 data-testid="receipt-title">{{ r.customer_name }}</h1>
+<div class="stamp" data-testid="stamp">LAUNCHED</div>
+
+<section class="panel" aria-labelledby="r-title">
+  <h2 id="r-title">Receipt</h2>
+  <dl class="facts" data-testid="receipt">
+    <dt>Opportunity</dt><dd class="oid">{{ r.opportunity_id }}</dd>
+    <dt>Customer AWS account</dt><dd class="mono">{{ r.customer_account_masked }}</dd>
+    <dt>Went live</dt><dd>{{ r.live_pretty }}</dd>
+    <dt>Marked Launched</dt><dd>{{ r.launched_pretty }}</dd>
+    <dt>Approved by</dt><dd>{{ r.approved_by }}</dd>
+    <dt>Stack</dt><dd class="mono wrap">{{ r.stack_id }} ({{ r.region }})</dd>
+    <dt>Pipeline run</dt><dd class="mono">{{ r.run_id or "none" }}</dd>
+    <dt>Record hash</dt><dd class="mono wrap">{{ r.evidence_sha256 }}</dd>
+  </dl>
+</section>
+
+<section class="panel" aria-labelledby="c-title">
+  <h2 id="c-title">What changed</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Field</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>{% for ch in r.changes %}
+      <tr><td>{{ ch.label }}</td><td>{{ (ch.before if ch.before is not none else "not set") | keepwhole }}</td><td class="after">{{ ch.after | keepwhole }}</td></tr>
+    {% endfor %}</tbody></table></div>
+</section>
+
+<section class="panel" aria-labelledby="f-title">
+  <h2 id="f-title">After launch</h2>
+  {% if r.waiting %}<p class="loading" role="status" data-testid="waiting">Waiting for the agent. This page updates by itself.</p>{% endif %}
+  {% for f in r.followups %}
+  <figure class="ai" data-testid="followup">
+    <figcaption>Written by the AWS agent. Check it. <span class="muted">{{ f.title }}</span></figcaption>
+    {% if f.error %}<p>The agent could not answer: {{ f.error }}</p>{% else %}<div class="agent-body">{{ f.text | agent_html }}</div>{% endif %}
+    {% if f.asked_to_write %}<p class="muted">The agent asked to change the record. It was not approved.</p>{% endif %}
+  </figure>
+  {% endfor %}
+  {% if not r.followups and not r.waiting %}<p class="muted">No answers from the agent yet.</p>{% endif %}
+</section>
+{% endblock %}

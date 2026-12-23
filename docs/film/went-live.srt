@@ -1,0 +1,127 @@
+1
+00:00:00,000 --> 00:00:05,200
+Your customer is running on AWS. Your deal still says open.
+
+2
+00:00:05,400 --> 00:00:10,600
+Went Live is for the partner manager who owns co-sell deals.
+
+3
+00:00:10,800 --> 00:00:14,800
+AWS counts only launched deals toward partner tiers.
+
+4
+00:00:15,000 --> 00:00:19,400
+One AWS Premier Tier Partner told AWS its story.
+
+5
+00:00:19,600 --> 00:00:24,400
+Its sales reps avoided entering deals unless funding was required.
+
+6
+00:00:24,600 --> 00:00:29,400
+That left thousands of outdated records and an inaccurate pipeline.
+
+7
+00:00:29,600 --> 00:00:34,000
+Went Live fixes that. It starts at your pipeline.
+
+8
+00:00:34,200 --> 00:00:39,000
+Your deploy finishes a customer's stack, and tells Went Live.
+
+9
+00:00:39,200 --> 00:00:43,600
+The deal lands on the board under Not live.
+
+10
+00:00:43,800 --> 00:00:48,600
+This is a real stack in our own AWS account.
+
+11
+00:00:48,800 --> 00:00:54,800
+Went Live watches it. Nothing goes to AWS while it is not live.
+
+12
+00:00:55,000 --> 00:01:00,200
+When the stack is live, the deal moves to Proof ready.
+
+13
+00:01:00,400 --> 00:01:05,600
+The proof lists the stack, the region and the live time.
+
+14
+00:01:05,800 --> 00:01:11,000
+The proof file has a hash, and leaves out parameter values.
+
+15
+00:01:11,200 --> 00:01:17,200
+You press Ask the AWS agent. It reads the record and changes nothing.
+
+16
+00:01:17,400 --> 00:01:22,600
+The agent says what is met, and what is still missing.
+
+17
+00:01:22,800 --> 00:01:28,800
+Its words sit under a label: written by the AWS agent, check it.
+
+18
+00:01:29,000 --> 00:01:33,800
+Every field shows before and after. The stage becomes Launched.
+
+19
+00:01:34,000 --> 00:01:39,200
+The close date and the customer account come from the proof.
+
+20
+00:01:39,400 --> 00:01:46,200
+AWS also needs a valid solution. Went Live cannot add that, so it says so.
+
+21
+00:01:46,400 --> 00:01:50,800
+Now a deal that is ready for your yes.
+
+22
+00:01:51,000 --> 00:01:55,400
+Nothing is written until a named person says yes.
+
+23
+00:01:55,600 --> 00:01:59,200
+You type your name and press Approve.
+
+24
+00:01:59,400 --> 00:02:05,400
+Went Live writes the change to Partner Central, then reads the deal back.
+
+25
+00:02:05,600 --> 00:02:10,400
+It never shows a success it did not read back.
+
+26
+00:02:10,600 --> 00:02:15,800
+The receipt carries the LAUNCHED stamp, the time and the proof.
+
+27
+00:02:16,000 --> 00:02:20,000
+The tier meter counts one more launched deal.
+
+28
+00:02:20,200 --> 00:02:24,600
+Select needs 3. Advanced needs 20. Premier needs 50.
+
+29
+00:02:24,800 --> 00:02:31,200
+After launch, Went Live can ask the agent two questions: funding and next steps.
+
+30
+00:02:31,400 --> 00:02:37,400
+We checked 5 tier numbers against AWS's own pages today. All 5 match.
+
+31
+00:02:37,600 --> 00:02:42,800
+AWS says that partner saved 2,400 hours a year with automation.
+
+32
+00:02:43,000 --> 00:02:49,400
+Went Live: a stack comes up, a deal moves to Launched, with one yes.

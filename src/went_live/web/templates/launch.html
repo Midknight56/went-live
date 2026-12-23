@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block body %}
+<p class="crumbs"><a href="/">Launch board</a></p>
+<h1 data-testid="company">{{ c.company }}</h1>
+<p class="meta"><span class="oid">{{ c.row.opportunity_id }}</span> · Account {{ c.account }} ·
+  <span class="badge state-{{ c.state }}" data-testid="state"><i class="lamp small" aria-hidden="true"></i>{{ c.state_label }}</span></p>
+
+{% if c.state == "launched" %}
+<div class="stamp" data-testid="stamp">LAUNCHED</div>
+<p><a class="btn primary" href="/receipt/{{ c.row.id }}">Open the receipt</a></p>
+{% endif %}
+
+{% if c.error %}<div class="banner error" role="alert" data-testid="read-error">{{ c.error }}</div>{% endif %}
+
+{% if c.state == "not_live" %}
+<section class="panel warn" data-testid="not-live">
+  <h2>Not live</h2>
+  <p>{{ c.note }}</p>
+  <p class="muted">Nothing is sent to AWS for a stack that is not live.</p>
+</section>
+{% endif %}
+
+{% if c.state == "failed" %}
+<section class="panel warn" data-testid="failed">
+  <h2>This did not finish</h2>
+  {% if not c.refusal %}<p>{{ c.note }}</p>{% endif %}
+  {% if c.refusal %}
+  <p>AWS refused the update. It named these:</p>
+  <ul class="refusal" data-testid="refusal">
+    {% for item in c.refusal %}<li>{% if item.field %}<span class="mono path">{{ item.field | dotbreak }}</span>: {% endif %}{{ item.text }}</li>{% endfor %}
+  </ul>
+  <p class="muted">The record was not changed to Launched.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if c.state == "rejected" %}
+<section class="panel" data-testid="rejected"><h2>Rejected</h2><p>{{ c.note }}</p><p class="muted">The record was not changed.</p></section>
+{% endif %}
+
+<div class="split">
+<div>
+  <section class="panel" aria-labelledby="proof-title">
+    <h2 id="proof-title">Proof of go live</h2>
+    {% if c.evidence %}
+    <ul class="proof" data-testid="evidence">{% for line in c.evidence %}<li>{{ line }}</li>{% endfor %}</ul>
+    {% elif c.row.live_utc %}
+    <p>The stack is live{% if c.live %} since {{ c.live }}{% endif %}. The record is not written yet.</p>
+    {% else %}
+    <p class="muted">No proof yet. Went Live writes it once the stack is live.</p>
+    {% endif %}
+    {% if c.can_record %}
+    <form method="post" action="/launch/{{ c.row.id }}/record" class="inline"><button class="btn" type="submit">Write the record</button></form>
+    {% endif %}
+  </section>
+
+  {% if c.reason %}
+  <section class="panel warn" data-testid="not-approved">
+    <h2>AWS has not approved this deal</h2>
+    <p>{{ c.reason }}</p>
+    <p class="muted">Nothing can be sent until AWS approves it.</p>
+  </section>
+  {% elif c.plan %}
+  <section class="panel" aria-labelledby="changes-title">
+    <h2 id="changes-title">What would change</h2>
+    {% if c.changes %}
+    <div class="table-wrap"><table data-testid="changes">
+      <thead><tr><th class="field-col">Field</th><th>Now</th><th>After</th></tr></thead>
+      <tbody>{% for ch in c.changes %}
+        <tr><td>{{ ch.label }}<br><span class="mono small path">{{ ch.path | dotbreak }}</span></td>
+            <td>{{ (ch.before if ch.before is not none else "not set") | keepwhole }}</td><td class="after">{{ ch.after | keepwhole }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    {% elif c.plan.already_launched %}
+    <p>This deal already reads Launched with the right proof.</p>
+    {% endif %}
+    {% if c.differences %}
+    <div class="banner amber" data-testid="differences">
+      <strong>The agent's change is not the same as ours.</strong>
+      <ul>{% for d in c.differences %}
+        <li><span class="mono path">{{ d.path | dotbreak }}</span>: ours {{ d.plan if d.plan is not none else "none" }}, the agent {{ d.agent if d.agent is not none else "leaves it out" }}</li>
+      {% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if c.blockers %}
+    <div class="banner amber" data-testid="blockers">
+      <strong>AWS also needs these. Went Live cannot fill them in.</strong>
+      <ul>{% for b in c.blockers %}<li><span class="mono path">{{ b.path | dotbreak }}</span>: {{ b.text }}{% if b.allowed %}<details><summary>The service accepts {{ b.allowed | length }} values</summary><p class="small">{{ b.allowed | join("; ") }}</p></details>{% endif %}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if c.agent_text %}
+  <section class="panel" aria-labelledby="agent-title">
+    <h2 id="agent-title">What the agent said</h2>
+    <figure class="ai" data-testid="agent-text">
+      <figcaption>Written by the AWS agent. Check it.</figcaption>
+      <div class="agent-body">{{ c.agent_text | agent_html }}</div>
+    </figure>
+  </section>
+  {% endif %}
+</div>
+
+<aside>
+  {% if c.can_propose and not c.can_decide %}
+  <section class="panel">
+    <h2>Ask the AWS agent</h2>
+    <p>The agent reads the record and says what is met. It changes nothing.</p>
+    <form method="post" action="/launch/{{ c.row.id }}/propose" class="busy-form">
+      <button class="btn primary" type="submit" data-testid="propose">Ask the AWS agent</button>
+      <p class="loading" role="status" hidden>Asking the agent. This can take a minute.</p>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if c.can_decide %}
+  <section class="panel" aria-labelledby="decide-title">
+    <h2 id="decide-title">Your decision</h2>
+    <p>{% if c.route == "agent" %}The agent asks to write this change.{% else %}Went Live would send this change itself.{% endif %} Nothing is written until you say yes.</p>
+    <form method="post" class="busy-form" data-testid="decide-form">
+      <label for="approver">Your name</label>
+      <input id="approver" name="approver" autocomplete="name" required>
+      <label for="message">Note (needed to ask the agent again)</label>
+      <textarea id="message" name="message" rows="3"></textarea>
+      <div class="actions">
+        <button class="btn primary" type="submit" formaction="/launch/{{ c.row.id }}/approve" data-testid="approve">Approve</button>
+        <button class="btn warn" type="submit" formaction="/launch/{{ c.row.id }}/reject" data-testid="reject">Reject</button>
+        <button class="btn" type="submit" formaction="/launch/{{ c.row.id }}/override" data-testid="override">Edit</button>
+      </div>
+      <p class="loading" role="status" hidden>Working. This can take a minute.</p>
+    </form>
+  </section>
+  {% elif c.state == "awaiting_approval" and not c.reason %}
+  <section class="panel"><h2>Your decision</h2><p class="muted">There is nothing to send for this deal.</p></section>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

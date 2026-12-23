@@ -1,0 +1,41 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Local data and secrets: never in git
+*.local.json
+*.local.txt
+.env
+.env.*
+*.pem
+*.key
+probes/out/
+data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Media made by tests and films
+*.png
+*.mp4
+*.webm
+!docs/pictures/*.png
+!docs/pictures/gallery/*.png
+
+# Editors and tools
+.vscode/
+.idea/
+test-results/
+playwright-report/
+
+# Local run data
+.pckit/
+.pckit-live/
+
+# built output
+try-it/

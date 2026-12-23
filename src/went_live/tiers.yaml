@@ -1,0 +1,9 @@
+source: https://aws.amazon.com/partners/services-tiers/
+read_on: 2026-12-19
+tiers:
+  - {name: Select, launched: 3, total_mrr_usd: 1500}
+  - {name: Advanced, launched: 20, total_mrr_usd: 10000}
+  - {name: Premier, launched: 50, total_mrr_usd: 50000}
+programs:
+  - {name: ISV Accelerate, launched_in_12_months: 5, qualified_in_12_months: 15,
+     source: https://aws.amazon.com/partners/programs/isv-accelerate/}

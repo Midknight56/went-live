@@ -1,0 +1,15 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Went Live customer stack. One standard parameter.
+Parameters:
+  ReleaseVersion:
+    Type: String
+Resources:
+  ReleaseMarker:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub "/wentlive/${AWS::StackName}/release"
+      Type: String
+      Value: !Ref ReleaseVersion
+Outputs:
+  ReleaseParameter:
+    Value: !Ref ReleaseMarker

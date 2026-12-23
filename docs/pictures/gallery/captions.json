@@ -1,0 +1,15 @@
+{
+ "01-opening": "Went Live is for the partner manager whose customer is running on AWS while the deal still reads open in AWS Partner Central.",
+ "02-board": "The launch board: a tier meter counts launched deals toward Select, Advanced and Premier, and three lanes show where each deal stands.",
+ "03-card": "The card for one deal: the proof of go live from the customer's stack, and an Ask the AWS agent button that changes nothing.",
+ "04-real-proof": "The proof of a real stack in our own AWS account: its name, region, status, resources and a record hash, with parameter values left out.",
+ "05-real-agent-answer": "The AWS agent's answer from a real run, under its own label: what is met, what is missing, and its note on how stages progress.",
+ "06-real-changes": "Each field before and after, and a box of what AWS also needs that Went Live cannot fill in, so a person sees the gap before deciding.",
+ "07-aws-refusal": "AWS refuses the Launched stage in its own words about a valid solution. The card shows them and says the record was not changed to Launched.",
+ "08-decision": "Your decision: nothing is written to Partner Central until a named person types a name and presses Approve, and the card says so.",
+ "09-receipt": "The receipt carries the LAUNCHED stamp, who approved it and when, the stack, the record hash, and every field before and after.",
+ "10-board-after": "Back on the board the deal sits under Launched and the tier meter counts it: 3 launched, the number AWS asks for at the Select tier.",
+ "11-architecture": "Architecture: a person reads the card, Went Live watches the customer's stack, and it reaches the Partner Central agent and the Selling API.",
+ "12-flow": "Flow: before the yes Went Live only reads from Partner Central, one approval point asks a named person, and only then is anything written.",
+ "13-tier-numbers": "AWS's own Services Partner Tiers page: the 3, 20 and 50 launched deals the tier meter counts toward, read live on the day of the film."
+}

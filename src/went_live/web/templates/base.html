@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · Went Live</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+{% if refresh %}<meta http-equiv="refresh" content="6">{% endif %}
+</head>
+<body>
+<header class="top">
+  <div class="top-name">
+    <a class="brand" href="/">Went Live</a>
+    <span class="tag">Partner Central</span>
+  </div>
+  <div class="chips" role="group" aria-label="Status">
+    {% if catalog %}<span class="chip" data-testid="chip-catalog">Catalog {{ catalog }}</span>{% endif %}
+    {% if read_ok is not none %}<span class="chip" data-testid="chip-read">{% if read_ok %}<i class="lamp green" aria-hidden="true"></i>Records read{% else %}<i class="lamp amber" aria-hidden="true"></i>Read failed{% endif %}</span>{% endif %}
+    <span class="chip" data-testid="chip-clock" data-clock>UTC {{ utc_now }}</span>
+  </div>
+</header>
+<main class="page">
+{% if error %}<div class="banner error" role="alert" data-testid="error">{{ error }}</div>{% endif %}
+{% block body %}{% endblock %}
+</main>
+<footer class="foot">
+  <span>Written for AWS Partner Central.</span>
+  <a class="foot-link" href="/about">About</a>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+flowchart LR
+  subgraph customer["Customer AWS account"]
+    pipeline["Deploy pipeline"]
+    stack["Customer stack<br/>CloudFormation, us-east-2"]
+    role["Deploy role<br/>short lived, read use"]
+  end
+  subgraph app["Went Live, on the partner's computer"]
+    notify["Notify step<br/>opportunity, account, stack, region"]
+    watch["Watch stack<br/>until live or failed"]
+    proof["Proof file<br/>short text and raw record with hash"]
+    plan["Launched plan<br/>changes and needs"]
+    steps["Agent step and decision step"]
+    pages["Pages and commands<br/>board, card, receipt"]
+    db[("Local database<br/>launches, notes, approvals")]
+  end
+  kit["Client kit<br/>guard, mask, approvals, rate limits"]
+  subgraph pc["AWS Partner Central"]
+    selling["Selling API<br/>opportunities"]
+    agent["Partner Central agent<br/>through the MCP server"]
+  end
+  person(["A named person"])
+
+  pipeline -->|deploys| stack
+  pipeline -->|tells| notify
+  notify --> db
+  watch -->|assumes| role
+  role -->|reads| stack
+  watch --> db
+  watch --> proof
+  proof --> db
+  plan --> steps
+  steps --> kit
+  kit -->|reads and, after a yes, writes| selling
+  kit -->|questions, and the person's decision| agent
+  steps --> db
+  pages --> db
+  pages --> plan
+  person -->|reads the card, decides| pages
+  pages -->|decision with a name| steps
+  proof -->|sent as a document| agent
+
+  classDef point fill:#ffb42e,stroke:#060b16,color:#060b16,stroke-width:3px
+  class person point

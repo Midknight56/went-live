@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-23",
+  "what": "The 5 tier numbers in src/went_live/tiers.yaml against the exact strings on AWS's own pages, read live that day.",
+  "total": 5,
+  "matched": 5,
+  "refused": 0,
+  "wrong": 0,
+  "checks": [
+    {
+      "id": "select",
+      "number": "3 launched, $1,500 a month",
+      "link": "https://aws.amazon.com/partners/services-tiers/",
+      "expected": "AWS Select Tier - 3 (Total MRR>=$1,500)",
+      "status": "matched",
+      "http": 200
+    },
+    {
+      "id": "advanced",
+      "number": "20 launched, $10,000 a month",
+      "link": "https://aws.amazon.com/partners/services-tiers/",
+      "expected": "AWS Advanced Tier - 20 (Total MRR>=$10,000)",
+      "status": "matched",
+      "http": 200
+    },
+    {
+      "id": "premier",
+      "number": "50 launched, $50,000 a month",
+      "link": "https://aws.amazon.com/partners/services-tiers/",
+      "expected": "AWS Premier Tier - 50 (Total MRR>=$50,000)",
+      "status": "matched",
+      "http": 200
+    },
+    {
+      "id": "isv-launched",
+      "number": "5 launched in 12 months",
+      "link": "https://aws.amazon.com/partners/programs/isv-accelerate/",
+      "expected": "Minimum 5 launched opportunities (ACE or AWS Marketplace Private Offers) in past 12 months",
+      "status": "matched",
+      "http": 200
+    },
+    {
+      "id": "isv-qualified",
+      "number": "15 qualified in 12 months",
+      "link": "https://aws.amazon.com/partners/programs/isv-accelerate/",
+      "expected": "Minimum 15 qualified opportunities in ACE in past 12 months",
+      "status": "matched",
+      "http": 200
+    }
+  ]
+}

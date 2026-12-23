@@ -1,0 +1,5 @@
+{
+  "Name": "wentlive-stack-finished",
+  "Description": "Option: send a message when a CloudFormation stack finishes, so a deploy needs no pipeline step. Not used in the demo.",
+  "EventPattern": "{\"source\":[\"aws.cloudformation\"],\"detail-type\":[\"CloudFormation Stack Status Change\"],\"detail\":{\"status-details\":{\"status\":[\"CREATE_COMPLETE\",\"UPDATE_COMPLETE\"]}}}"
+}

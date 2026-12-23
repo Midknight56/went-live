@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Launch board</h1>
+
+<section class="meter-panel" aria-labelledby="meter-title" data-testid="meter">
+  <h2 id="meter-title" class="meter-label">Tier meter</h2>
+  {% if meter_error %}
+    <p class="muted" data-testid="meter-error">{{ meter_error }}</p>
+  {% elif meter %}
+    <div class="arc" data-testid="arc" role="img" aria-label="{{ meter.launched }} launched. The tier numbers are{% for t in arc.ticks %} {{ t.name }} {{ t.number }}{% if not loop.last %},{% endif %}{% endfor %}.">
+      <svg viewBox="0 0 {{ arc.width|int }} {{ arc.height|int }}" aria-hidden="true" focusable="false">
+        <path class="arc-track" data-testid="arc-track" d="{{ arc.path }}" pathLength="1000"/>
+        <path class="arc-fill" data-testid="meter-fill" data-fraction="{{ arc.fraction }}" data-pct="{{ (arc.fraction * 100)|round|int }}" d="{{ arc.path }}" pathLength="1000" stroke-dasharray="{{ (arc.fraction * 1000)|round(1) }} 1000"/>
+      </svg>
+      {% for t in arc.ticks %}
+      <div class="arc-tick" data-testid="arc-tick" data-number="{{ t.number }}" data-fraction="{{ t.fraction }}" style="left: {{ t.left }}%; top: {{ t.top }}%; --tilt: {{ t.tilt }}deg">
+        <span class="arc-mark"></span>
+        {% if t.show_number %}<span class="arc-num">{{ t.number }}</span>{% endif %}
+        <span class="arc-name">{{ t.name }} [{{ t.number }}]</span>
+      </div>
+      {% endfor %}
+      <div class="arc-tip" style="left: {{ arc.tip.left }}%; top: {{ arc.tip.top }}%"><span class="arc-count" data-testid="arc-count">{{ meter.launched }}</span></div>
+    </div>
+    <ol class="tier-legend" data-testid="tier-legend">{% for t in arc.ticks %}<li>{{ t.name }} {{ t.number }}</li>{% endfor %}</ol>
+    <div class="meter-lines">
+    <p class="meter-big" data-testid="meter-numbers"><span data-testid="meter-launched">{{ meter.launched }}</span> launched in the last 365 days · {{ meter.mrr_usd | money }} a month</p>
+    {% if meter.next_tier %}
+      <p data-testid="meter-next">Next tier {{ meter.next_tier.name }}: {{ meter.next_tier.launched_gap }} more launched and {{ meter.next_tier.mrr_gap | money }} more a month.</p>
+    {% else %}
+      <p data-testid="meter-next">All three tier numbers are met.</p>
+    {% endif %}
+    {% if meter.current_tier %}<p>Numbers for {{ meter.current_tier }} are met.</p>{% endif %}
+    {% if meter.other_spend %}<p class="muted">{{ meter.other_spend | length }} spend lines in other currencies or other rhythms are listed apart and not added.</p>{% endif %}
+    {% if meter.program %}<p class="muted">{{ meter.program.name }}: {{ meter.program.launched }} of {{ meter.program.launched_needed }} launched. {{ meter.program.note }}</p>{% endif %}
+    <p class="muted small">{{ meter.note }} Numbers read from <a href="{{ meter.source }}">{{ meter.source }}</a> on {{ meter.read_on }}.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% if board.empty %}
+<section class="panel empty" data-testid="empty">
+  <h2>Nothing here yet</h2>
+  <p>When a deploy finishes, your pipeline tells Went Live and the deal shows up here.</p>
+</section>
+{% else %}
+<div class="lanes" aria-label="Launches by state">
+  {% for lane in board.lanes %}
+  <section class="lane" data-lane="{{ lane.key }}">
+    <header><i class="lamp {{ lane.lamp }}" aria-hidden="true"></i><h2>{{ lane.label }}</h2><span class="lane-count" data-testid="lane-count">[{{ lane.count }}]</span></header>
+    {% for t in lane.tiles %}
+    <a class="tile" href="/launch/{{ t.id }}" data-testid="tile" data-opportunity="{{ t.opportunity_id }}" data-state="{{ t.state }}">
+      <strong class="tile-name">{{ t.name }}</strong>
+      <span class="oid tile-id">{{ t.opportunity_id }}</span>
+      <span class="tile-line">Account {{ t.account }} · {{ t.stack }}</span>
+      <span class="tile-foot">{% if t.when %}<span class="tile-when">{{ t.when }}</span>{% endif %}{% if t.state_label %}<span class="tile-state">{{ t.state_label }}</span>{% endif %}</span>
+      {% if lane.key == "launched" %}<span class="mini-stamp">LAUNCHED</span>{% else %}<i class="lamp small {{ lane.lamp }}" aria-hidden="true"></i>{% endif %}
+    </a>
+    {% else %}
+    <div class="lane-empty" aria-hidden="true"></div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
