@@ -150,7 +150,7 @@ def test_the_name_box_is_empty_and_the_message_for_an_empty_name_is_the_apps_own
     decide = (folder / "decide.html").read_text(encoding="utf-8")
     assert re.search(r'<input id="approver" name="approver" value="" placeholder="Your name"', decide)
     assert "Dana" not in decide
-    assert re.search(r'data-testid="name-needed" hidden>\s*Say who decided', decide)
+    assert re.search(r'data-testid="name-needed" hidden>\s*Type your name first', decide)
 
 
 def test_the_about_page_has_one_button_that_starts_again(folder):

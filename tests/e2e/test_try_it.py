@@ -124,7 +124,7 @@ def test_an_empty_name_keeps_you_on_the_page_and_says_why(walker):
     page.get_by_test_id("approve").click()
     assert page.url.endswith("decide.html")
     assert page.get_by_test_id("name-needed").is_visible()
-    assert "Say who decided" in page.get_by_test_id("name-needed").inner_text()
+    assert "Type your name first" in page.get_by_test_id("name-needed").inner_text()
 
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844)])

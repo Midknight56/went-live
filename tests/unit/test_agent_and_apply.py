@@ -133,7 +133,7 @@ def test_no_write_without_a_name(settings, now):
     agent_steps.propose(svc, lid)
     before = current(fake, oid)["LastModifiedDate"]
     for who in ("", "   ", None):
-        with pytest.raises(ValueError, match="by"):
+        with pytest.raises(ValueError, match="Type your name first"):
             applymod.apply(svc, lid, "approve", who)
     assert current(fake, oid)["LastModifiedDate"] == before
     assert svc.db.get(lid)["state"] == "awaiting_approval"

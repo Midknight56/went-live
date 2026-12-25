@@ -65,7 +65,7 @@ def test_e2e_bad_name_is_refused_in_words(site, open_page):
     page.get_by_test_id("approve").click()
     # the browser's own required field check stops an empty name first; a blank of spaces reaches the server
     page.get_by_test_id("error").wait_for()
-    assert "Say who decided" in page.get_by_test_id("error").inner_text()
+    assert "Type your name first" in page.get_by_test_id("error").inner_text()
     assert page.get_by_test_id("state").inner_text() == "Waiting for your yes"
 
 

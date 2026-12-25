@@ -127,7 +127,7 @@ def test_approve_without_a_name_shows_why(world):
     row = launch_for(svc, "Harbour")
     client.post(f"/launch/{row['id']}/propose", headers=SAME)
     r = client.post(f"/launch/{row['id']}/approve", data={"approver": " "}, headers=SAME, follow_redirects=True)
-    assert 'data-testid="error"' in r.text and "Say who decided" in r.text
+    assert 'data-testid="error"' in r.text and "Type your name first" in r.text
     assert svc.db.get(row["id"])["state"] == "awaiting_approval"
 
 

@@ -29,7 +29,7 @@ class ApplyResult:
 
 def _need_by(by) -> str:
     if not by or not str(by).strip():
-        raise ValueError("Say who decided. `by` cannot be empty.")
+        raise ValueError("Type your name first. The deal is not changed without one.")
     return str(by).strip()
 
 
