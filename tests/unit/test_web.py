@@ -144,6 +144,8 @@ def test_the_whole_path_through_the_pages(world):
     assert "Funding check" in text and "Next steps" in text
     board = text_of(client.get("/").text)
     assert "3 launched in the last 365 days" in board   # it was 2: the meter moved
+    assert "The deal numbers for Select are reached. AWS decides tiers." in board
+    assert "Numbers for Select are met" not in board
 
 
 def test_reject_through_the_pages_changes_nothing(world):

@@ -14,8 +14,6 @@ def tracked(*suffixes):
 def test_no_dash_between_words_in_docs_and_pages():
     bad = []
     for path in tracked(".md", ".html"):
-        if path.name == "TEST-LOG.md":
-            continue
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if re.search(r"\w\s[-\u2013\u2014]\s\w", line) or "\u2014" in line or "\u2013" in line:
                 if "|" in line and set(line.strip()) <= set("|- "):

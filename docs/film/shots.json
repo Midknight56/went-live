@@ -46,20 +46,31 @@
    "refilm_if_aws_opens": false,
    "state": "none",
    "url": "https://aws.amazon.com/partners/services-tiers/",
-   "screen": "AWS's own Services Partner Tiers page, read only, whole screen. It scrolls to the Requirements list and the pointer rests on Experience Requirements, which holds the tier numbers. No zoom. The scroll stops where the page's story pictures stay below the screen.",
+   "screen": "AWS's own Services Partner Tiers page, read only, whole screen. It scrolls to the Requirements list, the pointer opens Experience Requirements, and the Launched Opportunities lines (3, 20 and 50) are marked. No zoom.",
    "data": "The live AWS page. The final take loads the real URL. The dry run loads the copy saved on 22 Dec 2026.",
    "actions": [
     {
-     "wait": 1.0
+     "wait": 0.5
     },
     {
      "scroll": "text=\"Experience Requirements\" >> visible=true",
-     "at": 790,
-     "secs": 1.4
+     "at": 560,
+     "secs": 0.5
     },
     {
-     "move": "text=\"Experience Requirements\" >> visible=true",
-     "secs": 0.9
+     "click": "text=\"Experience Requirements\" >> visible=true",
+     "move_secs": 0.5
+    },
+    {
+     "wait": 0.2
+    },
+    {
+     "mark": [
+      "Launched Opportunities",
+      "3 (Total MRR",
+      "20 (Total MRR",
+      "50 (Total MRR"
+     ]
     }
    ]
   },
@@ -69,24 +80,48 @@
     4,
     6
    ],
-   "world": "synthetic",
+   "world": "public",
    "refilm_if_aws_opens": false,
-   "state": "board_ready",
-   "url": "/",
-   "screen": "Our launch board, whole screen, with deals still open under Not live and Proof ready. The pointer goes to an open deal. One eased zoom on that deal. The viewer sees the product while the story is told.",
-   "data": "The showcase world with open deals.",
+   "state": "none",
+   "url": "https://aws.amazon.com/partners/success/opsguru-fours-case-study/",
+   "screen": "AWS's own Success Stories page, read only, whole screen, with every other company's name covered by an ink bar and its logo hidden (the page's other words stay as they are). The sentence that the caption tells is marked, one after the other: the partner tier, then the reps who avoided entering deals, then the outdated records. The rest of the page is blurred.",
+   "data": "The live AWS page. The final take loads the real URL. No other company's name or logo can be read in any frame (the take stops if a covered name is on the page).",
    "actions": [
     {
-     "wait": 2.5
+     "wait": 1.0
     },
     {
-     "move": "hero_tile",
-     "secs": 1.4
+     "mark": "Premier",
+     "blur": true
     },
     {
-     "zoom": "hero_tile",
-     "scale": 1.4,
-     "secs": 1.4
+     "scroll": "mark[data-wl]",
+     "at": 300,
+     "secs": 0.8
+    },
+    {
+     "wait": 2.8
+    },
+    {
+     "mark": "avoided entering opportunities into ACE unless funding was required",
+     "blur": true
+    },
+    {
+     "scroll": "mark[data-wl]",
+     "at": 300,
+     "secs": 0.8
+    },
+    {
+     "wait": 4.2
+    },
+    {
+     "mark": "outdated records and an inaccurate pipeline",
+     "blur": true
+    },
+    {
+     "scroll": "mark[data-wl]",
+     "at": 300,
+     "secs": 0.8
     }
    ]
   },
@@ -94,21 +129,46 @@
    "id": "S3",
    "cues": [
     7,
+    8
+   ],
+   "world": "synthetic",
+   "refilm_if_aws_opens": false,
+   "state": "board_ready",
+   "url": "/",
+   "screen": "A plain terminal window in the app's colours. The deploy pipeline's command, wentlive notify, is typed with its opportunity, account variable, stack and region, and its answer (the launch id) shows. Then wentlive status lists the launch under noticed, with the account masked.",
+   "data": "The commands and their answers are real: they were run by the film tool in the showcase world's copy of the code, on a data folder of their own. These two commands use only the local record, so no AWS call is made.",
+   "actions": [
+    {
+     "wait": 1.0
+    },
+    {
+     "terminal": "notify",
+     "secs": 8.6
+    }
+   ]
+  },
+  {
+   "id": "S3b",
+   "cues": [
+    9,
     9
    ],
    "world": "synthetic",
    "refilm_if_aws_opens": false,
-   "state": "noticed",
+   "state": "board_ready",
    "url": "/",
-   "screen": "The board. The pointer rests on the deal under Not live. One zoom on that lane.",
+   "screen": "The board. The pointer rests on the title of the Not live lane, with no click. One zoom on that lane.",
    "data": "The showcase world: a deal the pipeline has just told Went Live about.",
    "actions": [
     {
-     "wait": 2.5
+     "wait": 1.3
     },
     {
-     "move": "hero_tile",
-     "secs": 1.6
+     "move": "[data-lane=not_live] h2",
+     "secs": 1.2
+    },
+    {
+     "wait": 0.6
     },
     {
      "zoom": "[data-lane=not_live]",
@@ -393,22 +453,21 @@
    "refilm_if_aws_opens": true,
    "state": "launched",
    "url": "/receipt/{hero_id}",
-   "screen": "The receipt, scrolled to the part for the two follow up answers (funding and next steps).",
+   "screen": "The receipt, scrolled to the What changed table: every field before and after. One zoom on it. The part of the receipt with the agent's follow up answers is not shown.",
    "data": "REFILM if AWS opens the Sandbox: the receipt of the stand in.",
    "actions": [
     {
      "wait": 1.0
     },
     {
-     "scroll": "text=/funding/i",
-     "secs": 1.2,
-     "optional": true
+     "scroll": "section[aria-labelledby=c-title]",
+     "at": 150,
+     "secs": 1.2
     },
     {
-     "zoom": "text=/funding/i",
-     "scale": 1.2,
-     "secs": 1.4,
-     "optional": true
+     "zoom": "section[aria-labelledby=c-title]",
+     "scale": 1.4,
+     "secs": 1.8
     }
    ]
   },
@@ -422,7 +481,7 @@
    "refilm_if_aws_opens": false,
    "state": "none",
    "url": "https://aws.amazon.com/partners/services-tiers/",
-   "screen": "AWS's Services Partner Tiers page again. It scrolls to Requirements, the pointer opens Experience Requirements, and one zoom lands on the 3, 20 and 50 lines that the check read.",
+   "screen": "AWS's Services Partner Tiers page again. It scrolls to Requirements, the pointer opens Experience Requirements, and the 3, 20 and 50 lines are marked. Then AWS's ISV Accelerate page, read only, with the two lines marked (a minimum of 5 launched and of 15 qualified opportunities in 12 months) and one zoom on them. These are the five numbers that the caption names.",
    "data": "The live AWS page, read only. The caption states the result in docs/outside-check.json (5 of 5 matched on 22 Dec 2026). Run tools/outside_check.py again on the day of the final take and use that result.",
    "actions": [
     {
@@ -430,19 +489,47 @@
     },
     {
      "scroll": "text=\"Experience Requirements\" >> visible=true",
-     "at": 790,
-     "secs": 1.0
+     "at": 560,
+     "secs": 0.7
     },
     {
      "click": "text=\"Experience Requirements\" >> visible=true",
-     "secs": 0.8
+     "move_secs": 0.6
     },
     {
-     "wait": 0.4
+     "wait": 0.3
     },
     {
-     "zoom": "text=/Premier Tier\\s*-\\s*50/ >> visible=true",
-     "scale": 1.5,
+     "mark": [
+      "Launched Opportunities",
+      "3 (Total MRR",
+      "20 (Total MRR",
+      "50 (Total MRR"
+     ]
+    },
+    {
+     "wait": 1.3
+    },
+    {
+     "goto": "https://aws.amazon.com/partners/programs/isv-accelerate/"
+    },
+    {
+     "wait": 0.3
+    },
+    {
+     "mark": [
+      "Minimum 5 launched",
+      "Minimum 15 qualified"
+     ]
+    },
+    {
+     "scroll": "mark[data-wl]",
+     "at": 300,
+     "secs": 0.6
+    },
+    {
+     "zoom": "mark[data-wl]",
+     "scale": 1.4,
      "secs": 1.3
     }
    ]
@@ -451,11 +538,38 @@
    "id": "S16",
    "cues": [
     31,
+    31
+   ],
+   "world": "public",
+   "refilm_if_aws_opens": false,
+   "state": "none",
+   "url": "https://aws.amazon.com/partners/success/opsguru-fours-case-study/",
+   "screen": "AWS's own Success Stories page again, read only, names covered as in S2b. The headline's words about 2,400 hours a year are marked. The rest of the page is blurred.",
+   "data": "The live AWS page. The caption says it was that partner's own automation. No other company's name or logo can be read.",
+   "actions": [
+    {
+     "wait": 1.0
+    },
+    {
+     "mark": "2,400 Hours Annually",
+     "blur": true
+    },
+    {
+     "scroll": "mark[data-wl]",
+     "at": 300,
+     "secs": 0.8
+    }
+   ]
+  },
+  {
+   "id": "S16b",
+   "cues": [
+    32,
     32
    ],
    "world": "synthetic",
    "refilm_if_aws_opens": true,
-   "state": "board_after",
+   "state": "launched",
    "url": "/",
    "screen": "The board, whole screen, with a deal under Launched. No zoom.",
    "data": "REFILM if AWS opens the Sandbox: the closing board of the stand in.",

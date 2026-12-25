@@ -2,16 +2,16 @@ flowchart TB
   subgraph first["When the stack goes live"]
     direction LR
     start(["The stack went live"]) --> notice["Notice the deploy<br/>launch saved in the local database"]
-    notice --> watch{"Stack complete<br/>and healthy?"}
-    watch -->|no| notlive["Not live<br/>nothing is sent to AWS"]
+    notice --> watch{"Stack ended as<br/>CREATE_COMPLETE or UPDATE_COMPLETE?"}
+    watch -->|"no, or 30 minutes with no end"| notlive["Not live<br/>nothing is sent to AWS"]
     watch -->|yes| proof["Write the proof file<br/>short text and raw record with hash"]
   end
 
-  subgraph reads["Before the yes: Went Live only reads from Partner Central"]
+  subgraph reads["Before the yes: no Partner Central record changes"]
     direction LR
     read1["Read the opportunity"] --> approved{"Did AWS approve<br/>the deal?"}
     approved -->|no| stop["Stop<br/>AWS must approve first<br/>nothing is sent"]
-    approved -->|yes| ask["Ask the agent to progress the deal<br/>the agent reads and answers, it changes nothing"]
+    approved -->|yes| ask["Ask the agent to progress the deal<br/>proof file to our own S3 bucket, then one message that says change nothing"]
     ask --> card["Show the card<br/>proof, each field before and after,<br/>what AWS also needs, the agent's words with its label"]
   end
 
@@ -19,7 +19,7 @@ flowchart TB
   rejected["Rejected<br/>the record is unchanged"]
   edit["Edit<br/>the person's words go to the agent<br/>the agent asks again"]
 
-  subgraph writes["After the yes: the only place anything is written"]
+  subgraph writes["After the yes: the Launched update is written"]
     direction LR
     write["Write the change<br/>by the agent in the same session,<br/>or by Went Live through the kit"] --> back["Read the opportunity back"]
     back --> check{"Reads Launched with<br/>the right close date and account?"}

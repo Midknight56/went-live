@@ -59,3 +59,14 @@ def test_a_short_answer_has_no_show_all():
 def test_headings_are_plain_bold_lines():
     out = html("# Title\n## Met")
     assert "#" not in re.sub(r"<[^>]+>", "", out) and "<strong>Title</strong>" in out
+
+
+def test_a_value_between_backticks_stays_on_one_line_and_keeps_its_marks():
+    html = str(richtext.render("The stack `wentlive-a` in region `us-east-2` is **ready**."))
+    assert '<span class="keep">`wentlive-a`</span>' in html and '<span class="keep">`us-east-2`</span>' in html
+    assert "<strong>ready</strong>" in html
+
+
+def test_markup_inside_backticks_is_still_text():
+    html = str(richtext.render("Run `<img src=x onerror=alert(1)>` now."))
+    assert "<img" not in html and "&lt;img" in html

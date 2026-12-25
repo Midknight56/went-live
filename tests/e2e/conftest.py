@@ -1,8 +1,7 @@
 """Browser tests. Headless, muted, one run at a time, and only when the PC has memory to spare."""
-import ctypes
-import msvcrt
 import os
 import socket
+import sys
 import tempfile
 import threading
 import time
@@ -12,6 +11,7 @@ import pytest
 import uvicorn
 
 from pckit import config
+from tests import memory
 from went_live import demo
 from went_live.web.app import create_app
 
@@ -19,17 +19,29 @@ FREE_MEMORY_FLOOR_GB = 8
 VIEWPORTS = {"laptop": (1366, 768), "desktop": (1920, 1080), "phone": (390, 844)}
 
 
-class _Memory(ctypes.Structure):
-    _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong), ("total", ctypes.c_ulonglong),
-                ("free", ctypes.c_ulonglong), ("total_page", ctypes.c_ulonglong), ("free_page", ctypes.c_ulonglong),
-                ("total_virtual", ctypes.c_ulonglong), ("free_virtual", ctypes.c_ulonglong), ("extended", ctypes.c_ulonglong)]
-
-
 def free_memory_gb() -> float:
-    info = _Memory()
-    info.length = ctypes.sizeof(_Memory)
-    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(info))
-    return info.free / 1024 ** 3
+    return memory.free_memory_gb()
+
+
+def _lock(handle):
+    """Take the one browser run lock without waiting. Raises OSError when another run holds it."""
+    if sys.platform == "win32":
+        import msvcrt
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+def _unlock(handle):
+    if sys.platform == "win32":
+        import msvcrt
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
 
 
 @pytest.fixture(scope="session")
@@ -41,8 +53,7 @@ def browser():
     deadline = time.time() + 600
     while True:
         try:
-            lock.seek(0)
-            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            _lock(lock)
             break
         except OSError:
             if time.time() > deadline:
@@ -53,8 +64,7 @@ def browser():
         b = p.chromium.launch(headless=True, args=["--mute-audio"])
         yield b
         b.close()
-    lock.seek(0)
-    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+    _unlock(lock)
     lock.close()
 
 

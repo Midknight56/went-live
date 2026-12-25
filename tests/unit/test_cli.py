@@ -8,6 +8,7 @@ def services(settings, now, monkeypatch):
     svc = demo.build(settings, session_gap=0)
     monkeypatch.setattr(runtime, "settings_from_env", lambda: settings)
     monkeypatch.setattr(runtime, "real_services", lambda s: svc)
+    monkeypatch.setattr(runtime, "need_key", lambda s: None)      # the stand in needs no key; test_keyfile.py covers the stop
     return svc
 
 

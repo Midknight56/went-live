@@ -48,7 +48,7 @@
     },
     {
       "thing": "the decision box where a named person says yes",
-      "at": "1:51.0"
+      "at": "1:51.6"
     }
   ],
   "full_use": [
@@ -70,7 +70,7 @@
     },
     {
       "step": "One named person says yes",
-      "at": "1:51.0"
+      "at": "1:51.6"
     },
     {
       "step": "Went Live writes the change and reads the deal back (this step runs on the showcase world in the film)",
@@ -83,7 +83,7 @@
   ],
   "real_data": {
     "what": "A real CloudFormation stack, wentlive-a, deployed in our own customer AWS account (account number masked to first 4 and last 4 digits), the real Partner Central record it is tied to, and the real answers of the AWS agent and of the Selling API.",
-    "source": "owner, 22 Dec 2026 (our own AWS accounts); AWS tier numbers: https://aws.amazon.com/partners/services-tiers/",
+    "source": "https://aws.amazon.com/partners/services-tiers/ (AWS tier numbers) and our own AWS accounts, 22 Dec 2026",
     "at": "0:43.8"
   },
   "outside_check": {
@@ -93,7 +93,7 @@
     "matched": 5,
     "refused": 0,
     "wrong": 0,
-    "said": "We checked 5 tier numbers against AWS's own pages today. All 5 match.",
+    "said": "We checked 3, 20, 50, 5 and 15 against AWS's own pages today. All 5 match.",
     "proof": "docs/outside-check.json"
   },
   "film": {

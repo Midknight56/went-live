@@ -1,4 +1,4 @@
-"""The honest note about the film lives outside the film: the About page, the README and the Devpost draft."""
+"""The honest note about the film lives outside the film: the About page and the README."""
 import re
 from pathlib import Path
 
@@ -34,7 +34,8 @@ def test_the_about_page_holds_the_note(client):
 def test_the_readme_holds_the_note_the_film_address_and_the_try_it_address():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"## {HEADING}" in readme
-    assert "https://www.youtube.com/watch?v=4bR2sSHHvLk" in readme and "https://went-live-walk.pages.dev/" in readme
+    assert re.search(r"Film \(2:49\): https://www\.youtube\.com/watch\?v=[\w-]{11}\n", readme)      # the one place of the address: the README line
+    assert "https://went-live-walk.pages.dev/" in readme
     assert "FILM_URL_HERE" not in readme and "TRY_IT_URL_HERE" not in readme and "Built from 21 to 23 December 2026" in readme
     assert "The demo video is not made yet" not in readme
     assert REFUSAL in readme and "0 solutions" in readme

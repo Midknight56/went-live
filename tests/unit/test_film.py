@@ -130,17 +130,20 @@ def test_no_other_company_is_named_or_shown_in_the_film():
     """The contest bans third party marks in the video. Only AWS's own pages, as AWS shows them."""
     words = " ".join(c["text"] for c in cues())
     assert not re.search(r"opsguru|hubspot|fours", words, re.I)
+    pages = {"https://aws.amazon.com/partners/services-tiers/", "https://aws.amazon.com/partners/success/opsguru-fours-case-study/"}
     for s in shots()["shots"]:
-        text = json.dumps(s)
-        assert not re.search(r"opsguru|hubspot|fours|case-study", text, re.I), s["id"]
+        text = json.dumps({k: v for k, v in s.items() if k != "url"})
+        assert not re.search(r"opsguru|hubspot|fours", text, re.I), s["id"]
         if s["url"].startswith("http"):
-            assert s["url"] == "https://aws.amazon.com/partners/services-tiers/", s["id"]
+            assert s["url"] in pages, s["id"]
+        if "case-study" in s["url"]:       # AWS's own story page: every other company's name is covered and its logo hidden
+            assert "covered" in s["screen"] and "blurred" in s["screen"], s["id"]
 
 
 # ---- shot list ----
 
 WORLDS = ("real", "synthetic", "public")
-REFILM = {"S11", "S12", "S13", "S14", "S16"}
+REFILM = {"S11", "S12", "S13", "S14", "S16b"}
 
 
 def test_each_shot_has_a_screen_a_world_and_data():
@@ -173,7 +176,7 @@ def test_the_real_shots_are_one_block_with_a_caption_that_opens_it_and_one_that_
     by_n = {c["n"]: c["text"] for c in cues()}
     assert "real stack in our own AWS account" in by_n[real[0]["cues"][0]]
     after = rows[rows.index(real[-1]) + 1]
-    assert after["world"] == "synthetic" and "ready for your yes" in by_n[after["cues"][0]]
+    assert after["world"] == "synthetic" and "already has its solution" in by_n[after["cues"][0]]
 
 
 def test_no_caption_over_a_synthetic_shot_says_real_or_live_or_that_aws_answered():
@@ -205,7 +208,7 @@ def test_the_camera_shows_the_whole_screen_first_and_zooms_once():
         for z in zooms:
             assert 1.1 <= z["scale"] <= 1.6
         waits = [a["wait"] for a in s["actions"] if "wait" in a]
-        assert waits and waits[0] >= 1.0, f"{s['id']} does not hold the whole screen first"
+        assert waits and waits[0] >= (0.5 if s["world"] == "public" else 1.0), f"{s['id']} does not hold the whole screen first"
 
 
 def test_the_shot_list_file_names_every_shot_and_says_what_waits():

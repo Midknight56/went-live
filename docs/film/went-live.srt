@@ -79,11 +79,11 @@ The close date and the customer account come from the proof.
 AWS also needs a valid solution. Went Live cannot add that, so it says so.
 
 21
-00:01:46,400 --> 00:01:50,800
-Now a deal that is ready for your yes.
+00:01:46,400 --> 00:01:51,400
+Next, a deal that already has its solution, so it can go all the way.
 
 22
-00:01:51,000 --> 00:01:55,400
+00:01:51,600 --> 00:01:55,400
 Nothing is written until a named person says yes.
 
 23
@@ -112,15 +112,15 @@ Select needs 3. Advanced needs 20. Premier needs 50.
 
 29
 00:02:24,800 --> 00:02:31,200
-After launch, Went Live can ask the agent two questions: funding and next steps.
+The receipt lists every field it changed, before and after.
 
 30
 00:02:31,400 --> 00:02:37,400
-We checked 5 tier numbers against AWS's own pages today. All 5 match.
+We checked 3, 20, 50, 5 and 15 against AWS's own pages today. All 5 match.
 
 31
 00:02:37,600 --> 00:02:42,800
-AWS says that partner saved 2,400 hours a year with automation.
+AWS says that partner's own automation saved 2,400 hours a year.
 
 32
 00:02:43,000 --> 00:02:49,400

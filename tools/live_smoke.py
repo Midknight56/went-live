@@ -15,7 +15,7 @@ from pckit.approvals import ApprovalStore
 from pckit.mcp_client import McpClient
 from pckit.redact import mask_text
 
-from went_live import agent_steps, apply as apply_mod, demo, evidence, intake
+from went_live import agent_steps, apply as apply_mod, demo, evidence, intake, runtime
 from went_live.db import Db
 from went_live.services import Services
 
@@ -47,11 +47,12 @@ def main() -> int:
 
 
 def run(made: list, holder: dict) -> int:
-    if not config.DEFAULT_KEY_FILE.exists():
-        print("No key file. The live smoke is skipped.")
+    key = runtime.key_file()
+    if key is None or not key.exists():
+        print("No key file. The live smoke is skipped. Set PCKIT_KEY_FILE to the path of a Sandbox key file to run it.")
         return 0
     data = Path(tempfile.mkdtemp())
-    settings = config.Settings(key_file=config.DEFAULT_KEY_FILE, profile=None, data_dir=data, source_product="Went Live")
+    settings = config.Settings(key_file=key, profile=None, data_dir=data, source_product="Went Live")
     holder["settings"] = settings
     agent = CountingAgent(McpClient(settings))
     cfn = demo.DemoCloudFormation()

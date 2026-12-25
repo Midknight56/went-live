@@ -1,8 +1,10 @@
 """The gate: lint, unit, contract on the stand in, browser tests, then the live smoke if a key exists.
 
-It looks at the process list first and refuses the whole gate while a game runs.
+Set WENTLIVE_GAME_GUARD=1 to make it look at the process list first and refuse the whole gate while a game runs
+(a computer that is also used for games). By default it does not look.
 Usage: python tools/gate.py [--no-live] [--only unit|contract|e2e]"""
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,8 +13,14 @@ ROOT = Path(__file__).resolve().parent.parent
 PY = sys.executable
 
 
+def game_guard_on(env=None) -> bool:
+    return (os.environ if env is None else env).get("WENTLIVE_GAME_GUARD") == "1"
+
+
 def running_games() -> list[str]:
     """Names of programs started from a game library folder or named like a shipped game."""
+    if os.name != "nt":
+        return []           # the look at the process list is written for Windows
     # The Epic launcher and its overlay are not games, so they are left out.
     script = ("Get-Process | Where-Object { $_.Path -and ($_.Path -notlike '*\\Epic Online Services\\*') -and "
               "($_.Path -notlike '*\\Epic Games\\Launcher\\*') -and ($_.Path -like '*\\steamapps\\common\\*' -or "
@@ -34,7 +42,7 @@ def main() -> int:
     parser.add_argument("--no-live", action="store_true")
     parser.add_argument("--only", choices=("unit", "contract", "e2e"))
     args = parser.parse_args()
-    games = running_games()
+    games = running_games() if game_guard_on() else []
     if games and not args.only:
         print("A game is running: " + ", ".join(games) + ". The whole gate waits. Run one suite with --only.")
         return 3
@@ -50,11 +58,12 @@ def main() -> int:
             ok = False
             break
     if ok and not args.only and not args.no_live:
-        from pckit import config
-        if config.DEFAULT_KEY_FILE.exists():
+        from went_live import runtime
+        key = runtime.key_file()
+        if key is not None and key.exists():
             ok = step("live smoke", [PY, "tools/live_smoke.py"])
         else:
-            print("\n== live smoke: skipped, no key file")
+            print("\n== live smoke: skipped. Set PCKIT_KEY_FILE to the path of a Sandbox key file to run it.")
     print("\nGATE:", "GREEN" if ok else "RED")
     return 0 if ok else 1
 

@@ -29,7 +29,7 @@ h1 {{ position: absolute; left: 66px; top: 178px; margin: 0; font: 700 210px/1 "
 <svg class="mark" viewBox="0 0 120 66"><path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#8fb4ff" stroke-opacity=".45" stroke-width="9" stroke-linecap="round"/>
 <path d="M10 60 A50 50 0 0 1 66 11" fill="none" stroke="#35e58c" stroke-width="9" stroke-linecap="round"/><circle cx="66" cy="11" r="9" fill="#35e58c"/></svg>
 <div class="kicker">FOR PARTNER MANAGERS</div><h1>Went Live</h1>
-<div class="line">A live stack becomes a <b>Launched</b> deal, after one yes.</div>
+<div class="line">Live stack. One yes. <b>Launched</b> deal.</div>
 <div class="shot"><img src="{shot}"></div></div>"""
 
 

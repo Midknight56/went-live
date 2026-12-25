@@ -10,6 +10,6 @@
  "09-receipt": "The receipt carries the LAUNCHED stamp, who approved it and when, the stack, the record hash, and every field before and after.",
  "10-board-after": "Back on the board the deal sits under Launched and the tier meter counts it: 3 launched, the number AWS asks for at the Select tier.",
  "11-architecture": "Architecture: a person reads the card, Went Live watches the customer's stack, and it reaches the Partner Central agent and the Selling API.",
- "12-flow": "Flow: before the yes Went Live only reads from Partner Central, one approval point asks a named person, and only then is anything written.",
+ "12-flow": "Flow: before the yes no Partner Central record changes, one approval point asks a named person, and only then is Launched written.",
  "13-tier-numbers": "AWS's own Services Partner Tiers page: the 3, 20 and 50 launched deals the tier meter counts toward, read live on the day of the film."
 }

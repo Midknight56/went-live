@@ -2,11 +2,12 @@
 
 The demo deploys a very small stack into two customer accounts. Each account needs one role that the builder user can use for a short time.
 
-This file holds no account numbers. Replace the three placeholders when you make the roles:
+This file holds no account numbers. Replace the four placeholders when you make the roles:
 
 | Placeholder | Meaning |
 | --- | --- |
-| `<MANAGEMENT_ACCOUNT_ID>` | The account that holds the builder user `pc-sandbox-builder`. |
+| `<MANAGEMENT_ACCOUNT_ID>` | The account that holds the builder user. |
+| `<BUILDER_USER>` | The name of that IAM user. |
 | `<CUSTOMER_A_ACCOUNT_ID>` | The first customer account. |
 | `<CUSTOMER_B_ACCOUNT_ID>` | The second customer account. |
 
@@ -23,7 +24,7 @@ Name: `WentLiveDemoDeployer`. Maximum session: 1 hour (the default). Make the sa
     {
       "Sid": "BuilderMayUseThisRole",
       "Effect": "Allow",
-      "Principal": { "AWS": "arn:aws:iam::<MANAGEMENT_ACCOUNT_ID>:user/pc-sandbox-builder" },
+      "Principal": { "AWS": "arn:aws:iam::<MANAGEMENT_ACCOUNT_ID>:user/<BUILDER_USER>" },
       "Action": "sts:AssumeRole"
     }
   ]

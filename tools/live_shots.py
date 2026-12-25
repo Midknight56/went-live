@@ -18,7 +18,7 @@ from pckit import clock, config, selling
 from pckit.approvals import ApprovalStore
 from pckit.mcp_client import McpClient
 
-from went_live import demo, demo_deploy, evidence, intake, retire, roles
+from went_live import demo, demo_deploy, evidence, intake, retire, roles, runtime
 from went_live.db import Db
 from went_live.services import Services
 from went_live.web.app import create_app
@@ -105,19 +105,19 @@ def main(out: Path, real_stack: bool = False) -> int:
 
 
 def run(out: Path, real_stack: bool, made: list, holder: dict) -> int:
-    if not config.DEFAULT_KEY_FILE.exists():
-        print("No key file.")
+    key = runtime.key_file()
+    if key is None or not key.exists():
+        print("No key file. Set PCKIT_KEY_FILE to the path of a Sandbox key file.")
         return 0
     out.mkdir(parents=True, exist_ok=True)
     data = Path(tempfile.mkdtemp())
-    settings = config.Settings(key_file=config.DEFAULT_KEY_FILE, profile=None, data_dir=data, source_product="Went Live")
+    settings = config.Settings(key_file=key, profile=None, data_dir=data, source_product="Went Live")
     holder["settings"] = settings
     cfn = demo.DemoCloudFormation()
     account, prefix = "123456789012", "live"
     if real_stack:
-        import json
-        env = json.loads((config.DEFAULT_KEY_FILE.parent / "aws-pc-sandbox-env.local.json").read_text(encoding="utf-8"))
-        account, prefix, cfn = env["PCKIT_PROBE_CUSTOMER_ACCOUNT"], "live-real", None   # never printed
+        import os
+        account, prefix, cfn = os.environ["PCKIT_PROBE_CUSTOMER_ACCOUNT"], "live-real", None   # the customer account of the stand in stack; never printed
         holder["account"] = account
     sent = {"n": 0}
     mcp = McpClient(settings)

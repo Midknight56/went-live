@@ -9,6 +9,7 @@ import re
 from markupsafe import Markup, escape
 
 SHOWN_LINES = 8
+_CODE = re.compile(r"`[^`\n]+`")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _MD_LINK = re.compile(r"\[([^\]\n]+)\]\((https?://[^\s)]+)\)")
 _URL = re.compile(r"(?<![\"'>=(])\bhttps?://[^\s<>\"')\]]+")
@@ -34,6 +35,10 @@ def _inline(line: str) -> str:
         tail = m.group(0)[len(url):]
         return keep(f'<a href="{url}" rel="noopener noreferrer">{url}</a>') + tail
 
+    def code(m):
+        return keep(f'<span class="keep">{m.group(0)}</span>')    # a value between backticks never breaks across two lines
+
+    text = _CODE.sub(code, text)
     text = _MD_LINK.sub(md_link, text)
     text = _URL.sub(bare_link, text)
     text = _BOLD.sub(lambda m: f"<strong>{m.group(1)}</strong>", text)

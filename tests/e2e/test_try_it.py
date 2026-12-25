@@ -71,14 +71,36 @@ def test_the_deal_tile_the_ask_button_and_the_approve_button_each_go_on(walker):
     page.get_by_test_id("propose").click()
     assert page.url.endswith("agent.html")
     page.goto(page.url.replace("agent.html", "decide.html"))
+    page.get_by_label("Your name").fill("Dana Reyes")
     page.get_by_test_id("approve").click()
     assert page.url.endswith("receipt.html") and page.get_by_test_id("stamp").is_visible()
 
 
-def test_the_recorded_picture_loads_whole(walker):
+def test_step_three_shows_the_recorded_answer_as_text_that_can_be_read_on_a_phone(walker):
     opener, _ = walker
-    page = opener("agent.html")
-    assert page.evaluate("() => { const i = document.querySelector('.recorded img'); return i.complete && i.naturalWidth > 0; }")
+    page = opener("agent.html", 390, 844)
+    assert page.get_by_text("Requirements not met").is_visible()
+    size = page.evaluate("() => parseFloat(getComputedStyle(document.querySelector('.agent-body p')).fontSize)")
+    assert size >= 14, size
+    assert page.evaluate("() => document.documentElement.scrollWidth") <= 390
+
+
+def test_a_typed_name_is_what_the_receipt_shows(walker):
+    opener, _ = walker
+    page = opener("decide.html")
+    page.get_by_label("Your name").fill("Maya Okoro")
+    page.get_by_test_id("approve").click()
+    page.wait_for_url("**/receipt.html")
+    assert page.get_by_test_id("approved-by").inner_text().strip() == "Maya Okoro"
+
+
+def test_an_empty_name_keeps_you_on_the_page_and_says_why(walker):
+    opener, _ = walker
+    page = opener("decide.html")
+    page.get_by_label("Your name").fill("   ")
+    page.get_by_test_id("approve").click()
+    assert page.url.endswith("decide.html")
+    assert page.get_by_test_id("name-needed").is_visible()
 
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844)])

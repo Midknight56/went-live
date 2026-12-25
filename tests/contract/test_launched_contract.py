@@ -8,12 +8,12 @@ import uuid
 import pytest
 from botocore.exceptions import ClientError
 
-from pckit import aws, config, selling
+from pckit import aws, selling
 from pckit.fake import FakePartnerCentral
 from tests.helpers import body
-from went_live import requirements
+from went_live import requirements, runtime
 
-LIVE = os.environ.get("PCKIT_CONTRACT_LIVE") == "yes" and config.DEFAULT_KEY_FILE.exists()
+LIVE = os.environ.get("PCKIT_CONTRACT_LIVE") == "yes" and runtime.key_file() is not None and runtime.key_file().exists()
 
 
 class World:
@@ -40,7 +40,7 @@ class World:
 
 @pytest.fixture(params=["fake"] + (["live"] if LIVE else []))
 def world(request, settings):
-    live_settings = config.load_settings("Went Live") if request.param == "live" else settings
+    live_settings = runtime.settings_from_env() if request.param == "live" else settings
     w = World(request.param, live_settings)
     yield w
     if w.kind == "live" and w.made:   # retire every record this run made, with the kit's helper

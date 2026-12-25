@@ -57,12 +57,17 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+NO_KEY = ("notify", "status")        # these two only use the local record
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     settings = runtime.settings_from_env()
     try:
         if args.command == "serve":
             return _serve(args, settings)
+        if args.command not in NO_KEY:
+            runtime.need_key(settings)
         services = runtime.real_services(settings)
         return _run(args, services)
     except (ValueError, StateError, PcError, KeyError) as exc:
@@ -130,6 +135,7 @@ def _serve(args, settings) -> int:
         from . import demo
         services = demo.build(settings, showcase=args.showcase)
     else:
+        runtime.need_key(settings)
         services = runtime.real_services(settings)
     uvicorn.run(create_app(services, port=args.port), host="127.0.0.1", port=args.port, log_level="warning")
     return 0

@@ -1,0 +1,55 @@
+{
+ "about": "The card of a real run, written out as text from the picture recorded on the evening of 22 Dec 2026 (the stack went live at 2026-12-23 00:16 UTC), on a real opportunity of the Partner Central Sandbox, in our own AWS account. The agent's words are copied as recorded.",
+ "company": "Live Card Orchard",
+ "opportunity_id": "O16586915",
+ "account": "2004••••3779",
+ "state": "awaiting_approval",
+ "state_label": "Waiting for your yes",
+ "evidence": [
+  "Went Live record",
+  "Customer: Live Card Orchard",
+  "Opportunity: O16586915",
+  "AWS account: 2004••••3779",
+  "Went live (UTC): 2026-12-23 00:16:11",
+  "Stack: wentlive-a",
+  "Region: us-east-2",
+  "Stack status: CREATE_COMPLETE",
+  "Resources: 1 (AWS::SSM::Parameter)",
+  "Pipeline run: live-real-run",
+  "Raw record: launch-wl-7f718d6853.json",
+  "Raw record SHA-256: b04b544b6badaa740eabdb194338516a41ec3200946ae0c6007818e250c5b7ea"
+ ],
+ "changes": [
+  {
+   "label": "Stage",
+   "path": "LifeCycle.Stage",
+   "before": "Prospect",
+   "after": "Launched"
+  },
+  {
+   "label": "Close date",
+   "path": "LifeCycle.TargetCloseDate",
+   "before": "2027-01-31",
+   "after": "2026-12-23"
+  },
+  {
+   "label": "Customer AWS account",
+   "path": "Customer.Account.AwsAccountId",
+   "before": null,
+   "after": "2004••••3779"
+  },
+  {
+   "label": "Next steps",
+   "path": "LifeCycle.NextSteps",
+   "before": "Wait for go live.",
+   "after": "Launched on 2026-12-23. Review after 30 days on 2027-01-22 with Sam Rivera, owner Rowan Ashgrove."
+  }
+ ],
+ "blockers": [
+  {
+   "path": "RelatedEntityIdentifiers.Solutions",
+   "text": "AWS needs a valid solution on the deal. \"Other\" is not accepted at this stage. The agent says: One of: a Partner Solution (S-...), a Marketplace Solution (soln-...) or a Marketplace Product (prod-...). This was said by the agent, not proven by the API."
+  }
+ ],
+ "agent_text": "Here's the readiness check for moving **O16586915** (Live Card Orchard - Move Live systems to AWS) to **Launched**. Current Stage is **Prospect**, Review Status is **Approved**.\n\n**Requirements met**\n- **Review Status:** Approved — the opportunity is cleared for stage progression.\n- **Customer deal acceptance:** Next Steps records \"Wait for go live,\" which satisfies the acceptance signal. The attached go-live record (stack `wentlive-a`, region `us-east-2`, status `CREATE_COMPLETE` at 2026-12-23 00:16:11 UTC) corroborates that launch has occurred.\n\n**Requirements not met**\n- **Solution or product association:** No Partner Solution, Marketplace Solution, or Marketplace Product is attached, and no \"Other\" solution description is set. At least one is required before Launched. See: https://docs.aws.amazon.com/partner-central/latest/builder-guide/creating-a-solution.html\n\n**Note on stage jump**\nStages normally progress Prospect → Qualified → Technical Validation → Business Validation → Committed → Launched. Moving directly from Prospect to Launched may be rejected by the API even once a solution is attached; the validator only reports the solution gap, but the stage-order constraint is enforced server-side.\n\nTo proceed, please share one of:\n- An existing Partner Solution ID (S-*), Marketplace Solution ID (soln-*), or Marketplace Product ID (prod-*) to attach, or\n- A short description of the solution to record as \"Other,\" or\n- Permission for me to list your available solutions so you can pick one.\n\nI will not change the opportunity until you approve."
+}

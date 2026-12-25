@@ -27,9 +27,9 @@
     {% if meter.next_tier %}
       <p data-testid="meter-next">Next tier {{ meter.next_tier.name }}: {{ meter.next_tier.launched_gap }} more launched and {{ meter.next_tier.mrr_gap | money }} more a month.</p>
     {% else %}
-      <p data-testid="meter-next">All three tier numbers are met.</p>
+      <p data-testid="meter-next">The deal numbers for all three tiers are reached. AWS decides tiers.</p>
     {% endif %}
-    {% if meter.current_tier %}<p>Numbers for {{ meter.current_tier }} are met.</p>{% endif %}
+    {% if meter.current_tier %}<p>The deal numbers for {{ meter.current_tier }} are reached. AWS decides tiers.</p>{% endif %}
     {% if meter.other_spend %}<p class="muted">{{ meter.other_spend | length }} spend lines in other currencies or other rhythms are listed apart and not added.</p>{% endif %}
     {% if meter.program %}<p class="muted">{{ meter.program.name }}: {{ meter.program.launched }} of {{ meter.program.launched_needed }} launched. {{ meter.program.note }}</p>{% endif %}
     <p class="muted small">{{ meter.note }} Numbers read from <a href="{{ meter.source }}">{{ meter.source }}</a> on {{ meter.read_on }}.</p>
