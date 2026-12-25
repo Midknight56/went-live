@@ -261,7 +261,7 @@ def test_an_unknown_refusal_becomes_a_new_need_on_the_next_plan(settings, now):
     assert result.state == "failed"
     needs = svc.db.notes(lid, "need")
     assert needs and needs[0]["data"]["path"] == "Project.SomethingNew"
-    plan = agent_steps.current_plan(svc, lid)
+    plan = agent_steps.build_plan(svc, lid, agent_steps.opportunity(svc, lid))
     assert any(b.path == "Project.SomethingNew" for b in plan.blockers)
 
 
@@ -319,3 +319,21 @@ def test_followup_error_does_not_undo_the_launch(settings, now):
     applymod.followups(svc, lid)
     assert svc.db.get(lid)["state"] == "launched"
     assert all("error" in n["data"] for n in svc.db.notes(lid, "followup"))
+
+
+def test_an_approval_that_aws_refuses_leaves_the_deal_unmarked_and_the_card_data_says_why(settings, now):
+    """The sentence in the decision box is true on the direct route: the write is refused, the stage is not Launched, the state is failed
+    and the refusal is kept for the card."""
+    from pckit.fake import client_error
+    svc, fake, oid, lid, agent, _ = make(settings, now, [text_turn("Stage needs are met.")])
+    agent_steps.propose(svc, lid)
+    before = svc.selling_client.get_opportunity(Catalog="Sandbox", Identifier=oid)["LifeCycle"]["Stage"]
+    def refuse(**kw):
+        raise client_error("ValidationException", "x", "UpdateOpportunity", reason="BUSINESS_VALIDATION_FAILED",
+                           error_list=[{"FieldName": "project.somethingNew", "Code": "REQUIRED_FIELD_MISSING",
+                                        "Message": "project.somethingNew is required"}])
+    svc.selling_client.update_opportunity = refuse
+    result = applymod.apply(svc, lid, "approve", "Dana Reyes")
+    after = svc.selling_client.get_opportunity(Catalog="Sandbox", Identifier=oid)["LifeCycle"]["Stage"]
+    assert result.state == "failed" and before == after != "Launched"
+    assert svc.db.get(lid)["state"] == "failed" and svc.db.notes(lid, "refusal")

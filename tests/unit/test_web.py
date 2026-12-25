@@ -263,3 +263,28 @@ def test_keepwhole_wraps_dates_and_masked_accounts_and_escapes():
     assert '<span class="keep">2027-01-31</span>' in out
     assert '<span class="keep">1234\u2022\u2022\u2022\u20229012</span>' in out
     assert "<b>" not in out and "&lt;b&gt;" in out
+
+
+WARNING = "AWS can refuse Launched while the points in the amber box are open. If you approve now and AWS refuses, the deal is not marked Launched and the card shows why."
+NEED = {"id": "project_somethingnew", "path": "Project.SomethingNew", "check": "present", "locked_after_approval": False,
+         "code": "REQUIRED_FIELD_MISSING", "service_text": "Project.SomethingNew is required",
+         "plain": "AWS also needs Project.SomethingNew. It said: Project.SomethingNew is required"}
+
+
+def test_the_decision_box_warns_that_aws_can_refuse_when_the_amber_box_has_points(world):
+    svc, client = world
+    row = launch_for(svc, "Harbour")
+    client.post(f"/launch/{row['id']}/propose", headers=SAME)
+    svc.db.add_note(row["id"], "need", NEED)
+    page = client.get(f"/launch/{row['id']}").text
+    assert 'data-testid="blockers"' in page and 'data-testid="approve"' in page
+    assert WARNING in text_of(page)
+    assert page.index(WARNING.split(".")[0]) < page.index('name="approver"')        # above the name field
+
+
+def test_the_decision_box_says_nothing_about_a_refusal_when_nothing_is_open(world):
+    svc, client = world
+    row = launch_for(svc, "Harbour")
+    page = client.post(f"/launch/{row['id']}/propose", headers=SAME, follow_redirects=True).text
+    assert 'data-testid="blockers"' not in page and 'data-testid="approve"' in page
+    assert "AWS can refuse Launched" not in text_of(page)

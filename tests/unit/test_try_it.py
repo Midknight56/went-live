@@ -21,6 +21,14 @@ def folder(tmp_path_factory):
     return out
 
 
+HASH = re.compile(r"\b[0-9a-f]{40,}\b")
+
+
+def account_like(text):
+    """A run of 12 digits that is not part of a record hash. A hash is random, and sometimes holds 12 digits in a row."""
+    return re.search(r"(?<![\d.\u2022])\d{12}(?!\d)", HASH.sub("", text))
+
+
 def text_of(html):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
 
@@ -121,7 +129,7 @@ def test_the_folder_holds_no_account_number_secret_or_local_path(folder):
     for path in folder.rglob("*"):
         if path.is_file() and path.suffix in (".html", ".css", ".js"):
             text = path.read_text(encoding="utf-8", errors="replace")
-            assert not re.search(r"(?<![\d.•])\d{12}(?!\d)", text), path.name
+            assert not account_like(text), path.name
             assert not re.search(r"[A-Za-z]:\\+Users|AKIA|ASIA|secret", text, re.I), path.name
             assert "C:/" not in text and "/home/" not in text
 
@@ -136,3 +144,14 @@ def test_the_style_file_names_its_fonts_by_a_path_inside_the_folder(folder):
     assert 'url("/' not in css and "http" not in re.sub(r"/\*.*?\*/", "", css, flags=re.S).replace("http-equiv", "")
     for font in re.findall(r'url\("([^"]+)"\)', css):
         assert (folder / "static" / font).exists(), font
+
+
+def test_a_record_hash_that_holds_twelve_digits_in_a_row_is_not_taken_for_an_account_number():
+    twelve = "776483" + "476568"                              # written in two parts so the repository holds no 12 digit number
+    assert not account_like("Raw record SHA-256: ab" + twelve + "cdef" * 10)
+    assert account_like("Account " + twelve + " is shown")
+
+
+def test_the_walk_does_not_show_the_refusal_warning_because_its_deal_has_nothing_open(folder):
+    for name in ("card.html", "decide.html"):
+        assert "AWS can refuse Launched" not in text_of((folder / name).read_text(encoding="utf-8")), name

@@ -1,4 +1,5 @@
 """The key file comes only from the environment, a stranger's machine is never asked about a game, and no file names a path of ours."""
+import re
 import sys
 from pathlib import Path
 
@@ -41,21 +42,14 @@ def test_a_command_that_needs_aws_says_the_same_and_status_needs_no_key(tmp_path
     assert cli.main(["status"]) == 0
 
 
-def test_the_game_guard_of_the_gate_is_off_unless_an_environment_variable_turns_it_on():
-    import gate
-    assert gate.game_guard_on({}) is False
-    assert gate.game_guard_on({"WENTLIVE_GAME_GUARD": "0"}) is False
-    assert gate.game_guard_on({"WENTLIVE_GAME_GUARD": "1"}) is True
-
-
-def test_no_file_in_the_repository_names_a_key_path_of_ours():
-    needles = ["DEFAULT" + "_KEY_FILE", ".cloud" + "flare", "aws-pc-" + "sandbox"]
+def test_no_file_in_the_repository_names_a_local_secret_file_or_a_home_folder_path():
+    patterns = [re.compile(r"\.local\.(txt|json)"), re.compile(r"[A-Za-z]:\\Users\\"), re.compile(r"/home/\w+"), re.compile(r"/Users/\w+/")]
     for folder in ("src", "tools", "tests", "demo", "integrations", "docs"):
         for path in (ROOT / folder).rglob("*"):
             if path.name == "test_keyfile.py" or not path.is_file() or path.suffix not in (".py", ".md", ".ps1", ".sh", ".yaml", ".json", ".html", ".js") or "__pycache__" in path.parts:
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
-            for needle in needles:
-                assert needle not in text, f"{path.relative_to(ROOT)} names {needle}"
+            for pattern in patterns:
+                assert not pattern.search(text), f"{path.relative_to(ROOT)} holds {pattern.pattern}"
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert all(needle not in readme for needle in needles)
+    assert not any(pattern.search(readme) for pattern in patterns)

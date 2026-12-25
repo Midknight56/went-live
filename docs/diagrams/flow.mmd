@@ -3,7 +3,7 @@ flowchart TB
     direction LR
     start(["The stack went live"]) --> notice["Notice the deploy<br/>launch saved in the local database"]
     notice --> watch{"Stack ended as<br/>CREATE_COMPLETE or UPDATE_COMPLETE?"}
-    watch -->|"no, or 30 minutes with no end"| notlive["Not live<br/>nothing is sent to AWS"]
+    watch -->|"no, or 30 minutes with no end"| notlive["Not live<br/>nothing is sent to the agent<br/>no deal is changed"]
     watch -->|yes| proof["Write the proof file<br/>short text and raw record with hash"]
   end
 

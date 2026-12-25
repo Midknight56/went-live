@@ -12,7 +12,7 @@ It fits Track 2, Co-sell Acceleration: "Automate your co-sell pipeline to improv
 
 **Technological Implementation.** How thoroughly and skillfully does the project use AWS Partner Central agents through the AWS Partner Central MCP Server, the AWS Partner Central APIs, or both? Does the project reflect genuine effort and a working, non-trivial implementation?
 
-Went Live uses both. It talks to the agent through the MCP server in [agent_steps.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/agent_steps.py) and [apply.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/apply.py). It reads and writes the opportunity through the Selling API. It reads the customer's stack with a role it assumes in [roles.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/roles.py) and [intake.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/intake.py). The proof record has a SHA-256 hash and drops parameter values and resource properties ([evidence.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/evidence.py)). AWS's refusals are turned into plain words and into new needs ([requirements.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/requirements.py)). In a fresh clone of this repository, 218 unit and wording tests, 3 contract tests on the in memory copy and 61 browser tests passed on 25 Dec 2026. The 3 contract tests run on the real Sandbox only when a key file is set and `PCKIT_CONTRACT_LIVE=yes` ([test_launched_contract.py](https://github.com/Midknight56/went-live/blob/main/tests/contract/test_launched_contract.py)).
+Went Live uses both. It talks to the agent through the MCP server in [agent_steps.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/agent_steps.py) and [apply.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/apply.py). It reads and writes the opportunity through the Selling API. It reads the customer's stack with a role it assumes in [roles.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/roles.py) and [intake.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/intake.py). The proof record has a SHA-256 hash and drops parameter values and resource properties ([evidence.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/evidence.py)). AWS's refusals are turned into plain words and into new needs ([requirements.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/requirements.py)). In a fresh clone of this repository, 220 unit and wording tests, 3 contract tests on the in memory copy and 61 browser tests passed on 25 Dec 2026. The 3 contract tests run on the real Sandbox only when a key file is set and `PCKIT_CONTRACT_LIVE=yes` ([test_launched_contract.py](https://github.com/Midknight56/went-live/blob/main/tests/contract/test_launched_contract.py)).
 
 **Design.** Does the project deliver a complete, coherent product experience, not just a technical proof of concept?
 
@@ -24,7 +24,7 @@ AWS's Services Partner Tiers page lists 3 launched opportunities for Select, 20 
 
 **Innovation/Idea.** How creative and novel is the concept and does the project differ from existing concepts?
 
-The trigger is the customer's own stack, not a person remembering. The deal moves only after one named person says yes: [apply.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/apply.py) refuses an empty name, and it is the only code that writes the Launched update. One other function, retire.py, closes the test records that Went Live itself made, without a name, and touches no other record. The agent's text is masked for account numbers, escaped, and shown with a label ([card.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/card.py), [richtext.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/richtext.py)). After launch it asks the agent two short questions, funding and next steps, and never approves a write the agent asks for.
+The trigger is the customer's own stack, not a person remembering. The deal moves only after one named person says yes: [apply.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/apply.py) refuses an empty name, and it is the only code that writes the Launched update. One other function, retire.py, closes the test records that Went Live itself made, without a name, and touches no other record (the live smoke run and the picture tool call it; the pages and the commands do not). The agent's text is masked for account numbers, escaped, and shown with a label ([card.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/card.py), [richtext.py](https://github.com/Midknight56/went-live/blob/main/src/went_live/richtext.py)). After launch it asks the agent two short questions, funding and next steps, and never approves a write the agent asks for.
 
 **Presentation.** Does the video clearly demonstrate the project working end-to-end? Does the pitch communicate what problem is solved, who it's for, and why it matters? Is the overall presentation easy to follow?
 
@@ -56,14 +56,14 @@ python -m venv .venv
 .venv\Scripts\wentlive serve --demo --showcase --port 8767
 ```
 
-Open `http://127.0.0.1:8767`. The pages show invented launches on an in memory copy of the Partner Central side. Open a card, press Ask the AWS agent, read the proof, press Approve with a name, and open the receipt. The pages answer only on `127.0.0.1` and `localhost`.
+Open `http://127.0.0.1:8767`. The pages show invented launches on an in memory copy of the Partner Central side. Under Proof ready, open the card of Harbour Loom Foods, press Ask the AWS agent, read the proof, press Approve with a name, and open the receipt. The pages answer only on `127.0.0.1` and `localhost`.
 
 To read the real Partner Central Sandbox, leave out `--demo` and set the environment variable `PCKIT_KEY_FILE` to the path of a Sandbox key file. The key file is read from that variable and from nowhere else. Without it, the command stops and says so.
 
 ## How it works
 
-1. Your pipeline finishes a deploy and tells Went Live: the opportunity id, the customer's AWS account, the stack and the region.
-2. Went Live watches the customer's CloudFormation stack until CloudFormation reports an end status. CREATE_COMPLETE or UPDATE_COMPLETE counts as live. Any other end, or 30 minutes with no end, puts the deal under Not live. Then it writes a short record of it.
+1. Your pipeline finishes a deploy and tells Went Live (`wentlive notify`): the opportunity id, the customer's AWS account, the stack and the region. The scripts in `integrations/` run the next two steps for you.
+2. `wentlive watch-stack` watches the customer's CloudFormation stack until CloudFormation reports an end status. CREATE_COMPLETE or UPDATE_COMPLETE counts as live. Any other end, or 30 minutes with no end, puts the deal under Not live. Then `wentlive evidence` writes a short record of it.
 3. It asks the Partner Central agent to progress the deal to Launched. The agent's answer is shown on the card, labelled as written by the AWS agent.
 4. A person reads the card. It shows the proof, each field before and after, and anything AWS also needs.
 5. One yes writes the change. Went Live then reads the opportunity back. If it does not read Launched with the right close date and account, the card says so. It never shows a success it did not read back.
@@ -79,7 +79,7 @@ No deal moves to Launched without a named person's yes. Only the `Sandbox` catal
 | `wentlive watch-stack LAUNCH_ID` | Wait until the stack is live or failed. |
 | `wentlive evidence LAUNCH_ID` | Write the record of the go live. |
 | `wentlive propose LAUNCH_ID` | Ask the agent to progress the deal. Changes nothing. |
-| `wentlive approve LAUNCH_ID --by NAME` | Write the change after your yes. Also `reject` and `override --message TEXT`. |
+| `wentlive approve LAUNCH_ID --by NAME` | Write the change after your yes. Also `reject LAUNCH_ID --by NAME` and `override LAUNCH_ID --by NAME --message TEXT`. |
 | `wentlive meter` | Count launched deals toward the next AWS tier. |
 | `wentlive status` | List the launches. |
 | `wentlive serve --port 8767` | Open the pages. Add `--demo` to use made up data. |
@@ -108,7 +108,7 @@ The last step, Launched, cannot finish on the Sandbox yet. The Sandbox lists 0 s
 .venv\Scripts\python tools\gate.py
 ```
 
-On macOS and Linux: `.venv/bin/python -m playwright install chromium` and `.venv/bin/python tools/gate.py`. The browser tests need the Chromium that the first command installs, and they are skipped when less than 8 GB of memory is free. The gate runs lint, unit and wording tests, contract tests on an in memory stand in, browser tests (headless), and a short live run on the Sandbox when `PCKIT_KEY_FILE` points to a key file (`--no-live` leaves that out). Set `WENTLIVE_GAME_GUARD=1` if you want the gate to refuse to run while a game is open on a shared computer.
+On macOS and Linux: `.venv/bin/python -m playwright install chromium` and `.venv/bin/python tools/gate.py`. The browser tests need the Chromium that the first command installs, and they are skipped when less than 8 GB of memory is free. The gate runs lint, unit and wording tests, contract tests on an in memory stand in, browser tests (headless), and a short live run on the Sandbox when `PCKIT_KEY_FILE` points to a key file (`--no-live` leaves that out).
 
 ## Licence
 

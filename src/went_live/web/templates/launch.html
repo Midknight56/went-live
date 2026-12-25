@@ -16,7 +16,7 @@
 <section class="panel warn" data-testid="not-live">
   <h2>Not live</h2>
   <p>{{ c.note }}</p>
-  <p class="muted">Nothing is sent to AWS for a stack that is not live.</p>
+  <p class="muted">Nothing is sent to the agent and no deal is changed while the stack is not live.</p>
 </section>
 {% endif %}
 
@@ -117,6 +117,7 @@
   <section class="panel" aria-labelledby="decide-title">
     <h2 id="decide-title">Your decision</h2>
     <p>{% if c.route == "agent" %}The agent asks to write this change.{% else %}Went Live would send this change itself.{% endif %} Nothing is written until you say yes.</p>
+    {% if c.blockers %}<p data-testid="refusal-warning">AWS can refuse Launched while the points in the amber box are open. If you approve now and AWS refuses, the deal is not marked Launched and the card shows why.</p>{% endif %}
     <form method="post" class="busy-form" data-testid="decide-form">
       <label for="approver">Your name</label>
       <input id="approver" name="approver" autocomplete="name" required>

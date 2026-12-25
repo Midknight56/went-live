@@ -28,3 +28,14 @@ def test_the_install_starts_with_a_clone_and_the_key_comes_from_one_variable():
 def test_the_readme_links_no_file_that_is_not_in_the_repository():
     for path in re.findall(r"github\.com/Midknight56/went-live/(?:blob|tree)/main/([^)\s#]+)", README):
         assert (ROOT / path).exists(), path
+
+
+def test_the_first_card_to_open_is_one_that_has_the_ask_button():
+    assert "Under Proof ready, open the card of Harbour Loom Foods" in README
+    assert "Open a card, press Ask" not in README
+
+
+def test_every_decision_command_in_the_table_says_it_needs_a_name():
+    table = [line for line in README.splitlines() if line.startswith("| `wentlive ")]
+    row = " ".join(line for line in table if "approve" in line)
+    assert "reject LAUNCH_ID --by NAME" in row and "override LAUNCH_ID --by NAME --message TEXT" in row

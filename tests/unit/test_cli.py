@@ -61,3 +61,16 @@ def test_the_command_line_masks_a_grouped_number_in_an_aws_refusal(services, cap
     services.db.update(row["id"], state="awaiting_approval")
     code, out, err = run(capsys, "approve", row["id"], "--by", "Dana Reyes", "--no-followups")
     assert "1234 5678 9012" not in out + err and "1234\u2022\u2022\u2022\u20229012" in out
+
+
+def test_a_stack_that_fails_leaves_the_deal_not_live_and_the_pipeline_step_ends_with_exit_code_2(services, capsys):
+    from pckit import clock
+    services.cfn.add("wentlive-demo-bad", "CREATE_FAILED", clock.utcnow())
+    code, launch, _ = run(capsys, "notify", "--opportunity", "O16579501", "--account", "123456789012",
+                          "--stack", "wentlive-demo-bad", "--region", "us-east-2", "--run-id", "r2")
+    assert code == 0
+    code, out, _ = run(capsys, "watch-stack", launch.strip())
+    assert code == 0 and out.strip() == "not_live"          # the watch ends and says so; it is the next command that stops
+    code, out, err = run(capsys, "evidence", launch.strip())
+    assert code == 2 and "not live" in err
+    assert services.db.get(launch.strip())["state"] == "not_live"

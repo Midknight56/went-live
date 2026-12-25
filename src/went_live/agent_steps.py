@@ -48,10 +48,6 @@ def build_plan(services: Services, launch_id: str, opp: dict) -> Plan:
     return requirements.plan(opp, row, requirements.load(extra=learned_needs(services, launch_id)))
 
 
-def current_plan(services: Services, launch_id: str) -> Plan:
-    return build_plan(services, launch_id, opportunity(services, launch_id))
-
-
 def _get(data, path: str):
     node = data
     for part in path.split("."):

@@ -12,8 +12,10 @@ param(
   [switch]$Teardown
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'venv.ps1')
 $root = Split-Path -Parent $PSScriptRoot
-$py = Join-Path $root '.venv\Scripts\python.exe'
+$py = Get-VenvTool $root 'python'
+$wentlive = Get-VenvTool $root 'wentlive'
 $account = if ($Customer -eq 'A') { $AccountA } else { $AccountB }
 if (-not $account) { throw "Give the account for customer $Customer (-AccountA or -AccountB)." }
 
@@ -26,7 +28,7 @@ if (-not $OpportunityId) { throw "Give -OpportunityId." }
 $out = & $py -m went_live.demo_deploy deploy --customer $Customer --version $Version --account $account
 if ($LASTEXITCODE -ne 0) { throw "The deploy step failed." }
 $info = $out | Select-Object -Last 1 | ConvertFrom-Json
-$launch = & (Join-Path $root '.venv\Scripts\wentlive.exe') notify --opportunity $OpportunityId --account $account `
+$launch = & $wentlive notify --opportunity $OpportunityId --account $account `
   --stack $info.stack_id --region $info.region --run-id $RunId
 Write-Host "Launch $launch"
-& (Join-Path $root '.venv\Scripts\wentlive.exe') watch-stack $launch
+& $wentlive watch-stack $launch
