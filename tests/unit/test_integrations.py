@@ -29,7 +29,7 @@ def test_the_integrations_readme_says_the_step_waits_for_the_stack():
 
 
 def test_no_page_or_diagram_says_that_nothing_is_sent_to_aws_for_a_stack_that_is_not_live():
-    for path in ("src/went_live/web/templates/launch.html", "docs/diagrams/flow.mmd"):
+    for path in ("src/went_live/web/templates/launch.html", "docs/diagrams/flow.svg"):
         assert "sent to AWS" not in (ROOT / path).read_text(encoding="utf-8"), path
 
 

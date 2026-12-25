@@ -51,6 +51,14 @@ def test_meter_prints_source_and_date(services, capsys):
     assert "AWS decides tiers" in out and "2026-12-19" in out
 
 
+def test_meter_prints_the_next_tier_line_the_board_shows(services, capsys):
+    from went_live import tiers
+    code, out, _ = run(capsys, "meter")
+    meter = tiers.meter(services.settings, client=services.selling_client)
+    assert tiers.next_tier_line(meter.next_tier) in out.splitlines()
+    assert "$0.00" not in out
+
+
 def test_the_command_line_masks_a_grouped_number_in_an_aws_refusal(services, capsys):
     from pckit.fake import client_error
     row = next(r for r in services.db.list() if r["state"] == "evidence_ready" and r["stack_id"] == "wentlive-demo-a")

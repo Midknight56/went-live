@@ -58,7 +58,7 @@ def test_board_shows_the_meter_with_source_and_date(world):
     svc, client = world
     text = text_of(client.get("/").text)
     assert "2 launched in the last 365 days" in text
-    assert "Next tier Select: 1 more launched" in text
+    assert "Next tier Select: 1 more launched. The monthly amount is reached." in text and "$0.00" not in text
     assert "https://aws.amazon.com/partners/services-tiers/" in text and "2026-12-19" in text
     assert "Counted from your records. AWS decides tiers." in text
 
@@ -265,7 +265,7 @@ def test_keepwhole_wraps_dates_and_masked_accounts_and_escapes():
     assert "<b>" not in out and "&lt;b&gt;" in out
 
 
-WARNING = "AWS can refuse Launched while the points in the amber box are open. If you approve now and AWS refuses, the deal is not marked Launched and the card shows why."
+WARNING = "AWS still needs what the amber box lists. If you approve now, AWS can refuse, and the deal is not marked Launched."
 NEED = {"id": "project_somethingnew", "path": "Project.SomethingNew", "check": "present", "locked_after_approval": False,
          "code": "REQUIRED_FIELD_MISSING", "service_text": "Project.SomethingNew is required",
          "plain": "AWS also needs Project.SomethingNew. It said: Project.SomethingNew is required"}
@@ -279,7 +279,7 @@ def test_the_decision_box_warns_that_aws_can_refuse_when_the_amber_box_has_point
     page = client.get(f"/launch/{row['id']}").text
     assert 'data-testid="blockers"' in page and 'data-testid="approve"' in page
     assert WARNING in text_of(page)
-    assert page.index(WARNING.split(".")[0]) < page.index('name="approver"')        # above the name field
+    assert page.index('id="message"') < page.index(WARNING.split(".")[0]) < page.index('data-testid="approve"')        # right above the buttons
 
 
 def test_the_decision_box_says_nothing_about_a_refusal_when_nothing_is_open(world):
@@ -287,4 +287,37 @@ def test_the_decision_box_says_nothing_about_a_refusal_when_nothing_is_open(worl
     row = launch_for(svc, "Harbour")
     page = client.post(f"/launch/{row['id']}/propose", headers=SAME, follow_redirects=True).text
     assert 'data-testid="blockers"' not in page and 'data-testid="approve"' in page
-    assert "AWS can refuse Launched" not in text_of(page)
+    assert "AWS still needs what the amber box lists" not in text_of(page)
+
+
+def test_the_buttons_and_the_note_say_what_they_do(world):
+    svc, client = world
+    row = launch_for(svc, "Harbour")
+    page = client.post(f"/launch/{row['id']}/propose", headers=SAME, follow_redirects=True).text
+    assert "Note for the agent (needed for Ask again)" in text_of(page)
+    assert re.search(r'data-testid="override">Ask again</button>', page)
+    assert ">Edit</button>" not in page and "needed to ask the agent again" not in page
+
+
+def test_the_empty_launched_lane_says_what_the_meter_counts(world):
+    svc, client = world
+    lane = re.search(r'<section class="lane" data-lane="launched">.*?</section>', client.get("/").text, re.S).group(0)
+    assert 'class="lane-empty' in lane
+    assert "No deal launched through Went Live yet. The meter counts every launched deal in your account." in text_of(lane)
+
+
+def test_a_card_with_no_changes_yet_says_so(world):
+    svc, client = world
+    row = launch_for(svc, "Pinecrest")
+    text = text_of(client.get(f"/launch/{row['id']}").text)
+    assert "What would change" in text
+    assert "Nothing yet. Went Live proposes the change once the stack is live." in text
+
+
+def test_the_dot_before_the_state_pill_is_its_own_span_so_a_phone_can_drop_it(world):
+    svc, client = world
+    row = launch_for(svc, "Northgate")
+    html = client.get(f"/launch/{row['id']}").text
+    assert re.search(r'Account [^<]*<span class="sep" aria-hidden="true">·</span>\s*<span class="badge', html), "the separator before the pill"
+    css = (__import__("pathlib").Path(__file__).resolve().parents[2] / "src/went_live/web/static/app.css").read_text(encoding="utf-8")
+    assert re.search(r"@media \(max-width: 520px\)[^{]*\{[^}]*\.meta \.sep \{ display: none; \}", css), "a phone drops the separator"

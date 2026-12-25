@@ -23,4 +23,23 @@
       if (name) { shown.textContent = name; }
     } catch (e) { /* keep the name the page was saved with */ }
   }
+  // Where the reader came from: every page notes its name. About, opened from the footer of any page, sends Back and the logo to that page
+  // and its board (the board after, from the approval on). With no note, About keeps its own order: Back goes to step 6.
+  var LAST = "wentlive-walk-last";
+  var here = location.pathname.split("/").pop() || "index.html";
+  var KNOWN = /^(index|card|decide|receipt|board-after|agent)\.html$|^card(-after)?-O\d+\.html$/;
+  var AFTER = /^(receipt|board-after|agent)\.html$|^card-after-/;
+  if (here !== "about.html") {
+    try { sessionStorage.setItem(LAST, here); } catch (e) { /* About then keeps its own order */ }
+  } else {
+    var came = "";
+    try { came = sessionStorage.getItem(LAST) || ""; } catch (e) { came = ""; }
+    if (KNOWN.test(came)) {
+      var back = document.querySelector(".walk a.btn:not(.primary)");
+      if (back) { back.setAttribute("href", came); }
+      var board = AFTER.test(came) ? "board-after.html" : "index.html";
+      var brand = document.querySelector("a.brand");
+      if (brand) { brand.setAttribute("href", board); }
+    }
+  }
 })();

@@ -25,7 +25,7 @@
     <div class="meter-lines">
     <p class="meter-big" data-testid="meter-numbers"><span data-testid="meter-launched">{{ meter.launched }}</span> launched in the last 365 days · {{ meter.mrr_usd | money }} a month</p>
     {% if meter.next_tier %}
-      <p data-testid="meter-next">Next tier {{ meter.next_tier.name }}: {{ meter.next_tier.launched_gap }} more launched and {{ meter.next_tier.mrr_gap | money }} more a month.</p>
+      <p data-testid="meter-next">{{ meter.next_tier | next_tier_line }}</p>
     {% else %}
       <p data-testid="meter-next">The deal numbers for all three tiers are reached. AWS decides tiers.</p>
     {% endif %}
@@ -56,7 +56,8 @@
       {% if lane.key == "launched" %}<span class="mini-stamp">LAUNCHED</span>{% else %}<i class="lamp small {{ lane.lamp }}" aria-hidden="true"></i>{% endif %}
     </a>
     {% else %}
-    <div class="lane-empty" aria-hidden="true"></div>
+    {% if lane.key == "launched" %}<div class="lane-empty note" data-testid="lane-note"><p class="muted">{{ (meter.launched if meter else 0) | launched_lane_note }}</p></div>
+    {% else %}<div class="lane-empty" aria-hidden="true"></div>{% endif %}
     {% endfor %}
   </section>
   {% endfor %}

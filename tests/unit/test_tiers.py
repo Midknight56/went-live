@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from decimal import Decimal
 
 import pytest
 
@@ -89,3 +90,20 @@ def test_program_progress_counts_launched_only_and_says_so(settings):
     assert m.program["name"] == "ISV Accelerate"
     assert m.program["launched"] == 1 and m.program["launched_needed"] == 5
     assert "not counted" in m.program["note"]
+
+
+def test_the_next_tier_line_says_which_part_is_still_open():
+    both = {"name": "Select", "launched_gap": 1, "mrr_gap": Decimal("200")}
+    money_done = {"name": "Select", "launched_gap": 1, "mrr_gap": Decimal("0")}
+    launches_done = {"name": "Select", "launched_gap": 0, "mrr_gap": Decimal("200")}
+    assert tiers.next_tier_line(both) == "Next tier Select: 1 more launched and $200.00 more a month."
+    assert tiers.next_tier_line(money_done) == "Next tier Select: 1 more launched. The monthly amount is reached."
+    assert tiers.next_tier_line(launches_done) == "Next tier Select: $200.00 more a month. The number of launched deals is reached."
+    for line in (tiers.next_tier_line(both), tiers.next_tier_line(money_done), tiers.next_tier_line(launches_done)):
+        assert "$0.00" not in line and " 0 more" not in line
+
+
+def test_the_empty_launched_lane_says_what_the_meter_counts():
+    first = "No deal launched through Went Live yet."
+    assert tiers.launched_lane_note(0) == first
+    assert tiers.launched_lane_note(2) == first + " The meter counts every launched deal in your account."

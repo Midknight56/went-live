@@ -105,7 +105,7 @@ def _run(args, services: Services) -> int:
         m = tiers.meter(services.settings, client=services.selling_client)
         print(f"Launched in the last 365 days: {m.launched}. Monthly USD spend: {m.mrr_usd}.")
         if m.next_tier:
-            print(f"Next tier {m.next_tier['name']}: {m.next_tier['launched_gap']} more launched, {m.next_tier['mrr_gap']} more a month.")
+            print(tiers.next_tier_line(m.next_tier))
         print(f"{m.note} Source {m.source}, read {m.read_on}.")
     elif args.command == "status":
         rows = db.list()

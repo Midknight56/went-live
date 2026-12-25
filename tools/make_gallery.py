@@ -1,5 +1,5 @@
 """Make the gallery pictures (1500 x 1000, 3 to 2) that come from the app and its recorded real card.
-Pictures 01 and 13 are stills of the film and are kept as files. Usage: python tools/make_gallery.py"""
+Pictures 01 and 13 are stills of the film and are kept as files. Usage: python tools/make_gallery.py [08-decision | 02-board]"""
 import shutil
 import sys
 import tempfile
@@ -86,6 +86,10 @@ def main():
     folder = Path(tempfile.mkdtemp()) / "try-it"
     build_try_it.build(folder)
     pictures = shots_from_try_it(folder)
+    if sys.argv[1:] == ["02-board"]:                 # only the board before the launch: the others stay as they are
+        pictures["02-board"].save(OUT / "02-board.png", optimize=True)
+        print("made 02-board in", OUT)
+        return
     pictures["08-decision"] = decision_from_app()
     real = Image.open(PICTURES / "real-agent-card.png").convert("RGB")           # recorded from a real run, cut into three parts
     for key, y in (("04-real-proof", 0), ("06-real-changes", 600), ("05-real-agent-answer", 1250)):
@@ -93,8 +97,8 @@ def main():
     refusal = PICTURES / "aws-refusal.png"
     if refusal.exists():
         pictures["07-aws-refusal"] = on_ground(Image.open(refusal).convert("RGB"), width=1440)
-    pictures["11-architecture"] = on_ground(Image.open(PICTURES / "architecture.png").convert("RGB"), width=1440, height=900)
-    pictures["12-flow"] = on_ground(Image.open(PICTURES / "flow.png").convert("RGB"), width=1440, height=940)
+    pictures["11-architecture"] = Image.open(PICTURES / "architecture.png").convert("RGB").resize(SIZE, Image.LANCZOS)      # drawn at 1500 x 1000, shown whole
+    pictures["12-flow"] = Image.open(PICTURES / "flow.png").convert("RGB").resize(SIZE, Image.LANCZOS)                 # drawn at 1500 x 1000, shown whole
     for key, image in pictures.items():
         image.save(OUT / f"{key}.png", optimize=True)
     print("made", len(pictures), "pictures in", OUT)

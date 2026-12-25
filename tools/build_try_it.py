@@ -43,7 +43,7 @@ STEPS = [
     ("receipt.html", "The receipt", "Went Live wrote the change and read the deal back. The receipt carries the stamp."),
     ("board-after.html", "The board after", "The deal sits under Launched and the tier meter counts it. "
      "3 launched now: the 2 earlier ones and this one."),
-    ("agent.html", "A real answer from the agent", "One real answer from AWS's agent, from our run on 22 Dec 2026, about another deal. "
+    ("agent.html", "A real answer from the agent", "One real answer from AWS's agent, from our run on 23 Dec 2026 (UTC), about another deal. "
      "It says what is still missing."),
     ("about.html", "About this walk through", "What this is."),
 ]
@@ -58,23 +58,47 @@ def outside_link(match) -> str:
     return f'<a href="{url}" target="_blank" rel="noopener noreferrer">{match.group(4)}</a>'
 
 
-def clean(html: str, keep_agent: bool = False) -> str:
+AGENT_BOX = ('<section class="panel" aria-labelledby="agent-title" data-testid="agent-placeholder"><h2 id="agent-title">What the agent said</h2>'
+             '<p>In the app the AWS agent\'s answer stands here. This walk writes no words in the agent\'s name. '
+             'A real answer, about another deal, is on <a href="agent.html" data-testid="to-step-6">step 6</a>.</p></section>')
+ONCE = "In the app you can press Ask the AWS agent here. Nothing is sent to it before AWS approves the deal."
+AFTER_APPROVAL = 3            # steps 4 and on (index 3): the receipt, the board after, the agent's answer, About
+
+
+def clean(html: str, keep_agent: bool = False, agent_box: str = "") -> str:
     html = html.replace('href="/static/', 'href="static/').replace('src="/static/', 'src="static/')
     html = re.sub(r'<meta http-equiv="refresh"[^>]*>', "", html)
     html = re.sub(r'<a ([^>]*)href="(https?://[^"]*)"([^>]*)>(.*?)</a>', outside_link, html, flags=re.S)   # only named places stay links
     for label in (() if keep_agent else ("agent-title", "f-title")):                                 # the agent's text blocks
-        html = re.sub(r'<section[^>]*aria-labelledby="%s".*?</section>' % label, "", html, flags=re.S)
+        html = re.sub(r'<section[^>]*aria-labelledby="%s".*?</section>' % label, (agent_box if label == "agent-title" else "").replace("\\", "\\\\"), html, flags=re.S)
     return html
 
 
-def tile_links(html: str, hero_id: str, target: str) -> str:
-    """The hero's tile opens the next page. Every other tile stops being a link, so no control is dead."""
+def tile_links(html: str, hero_id: str, target: str, others: dict[str, str]) -> str:
+    """The hero's tile opens the next step. Each other deal's tile opens its own saved page, so no tile does nothing."""
     def one(match):
         whole = match.group(0)
         if f"/launch/{hero_id}" in match.group(1):
             return re.sub(r'href="[^"]*"', f'href="{target}"', whole, count=1)
-        return re.sub(r' href="[^"]*"', "", whole.replace("<a ", "<div ", 1)[:-4] + "</div>", count=1)
+        for launch_id, page in others.items():
+            if f"/launch/{launch_id}" in match.group(1):
+                return re.sub(r'href="[^"]*"', f'href="{page}"', whole, count=1)
+        raise AssertionError(match.group(1))
     return re.sub(r'(<a class="tile"[^>]*>).*?</a>', one, html, flags=re.S)
+
+
+def side_page(html: str, company: str, board: str) -> str:
+    """The saved card of a deal the walk does not follow. One banner and one button, and no dead control."""
+    unapproved = "AWS has not approved this deal" in html
+    html = re.sub(r'<form[^>]*action="/launch/[^"]*/propose".*?</form>',
+                  f'<p class="muted" data-testid="ask-note">{ONCE if unapproved else "In the app you ask the AWS agent here."}</p>', html, flags=re.S)
+    if unapproved:                  # the same thing was said twice, in two boxes: it is said once, in the box where the button stands
+        html = html.replace('<p class="muted">Nothing can be sent until AWS approves it.</p>', "")
+    html = html.replace('<a href="/">Launch board</a>', f'<a href="{board}">Launch board</a>')
+    bar = ('<nav class="walk" aria-label="Recorded walk through" data-testid="walk"><span class="step">' + str(escape(company)) + '</span>'
+           '<span class="walk-line">This walk goes on with Harbour Loom Foods. In the app every deal opens like this one.</span>'
+           f'<a class="btn primary" href="{board}" data-testid="back-to-board">Back to the board</a></nav>\n')
+    return html.replace('<main class="page">', '<main class="page">\n' + bar, 1)
 
 
 def chrome(html: str):
@@ -102,6 +126,8 @@ def add_bar(html: str, index: int) -> str:
 
 
 def with_script(html: str) -> str:
+    if "walk.js" in html:
+        return html
     return html.replace("</body>", '<script src="walk.js"></script>\n</body>', 1)
 
 
@@ -113,7 +139,7 @@ def recorded_card(head: str, tail: str) -> str:
     env.filters["keepwhole"] = keepwhole
     env.filters["dotbreak"] = lambda text: Markup(str(escape(text)).replace(".", ".<wbr>"))
     card = {"row": {"id": "recorded", "opportunity_id": data["opportunity_id"]}, "company": data["company"], "account": data["account"],
-            "state": data["state"], "state_label": data["state_label"], "error": None, "note": None, "reason": None,
+            "state": data["state"], "state_label": "Recorded run", "error": None, "note": None, "reason": None,
             "evidence": data["evidence"], "plan": True, "changes": data["changes"], "differences": [], "blockers": data["blockers"],
             "agent_text": data["agent_text"], "refusal": [], "live": None, "can_record": False, "can_propose": False,
             "can_decide": False, "route": None}
@@ -122,7 +148,7 @@ def recorded_card(head: str, tail: str) -> str:
     html = re.sub(r"<aside>.*?</aside>", "", html, flags=re.S)       # the right column of the real card is not part of the answer
     html = clean(html, keep_agent=True)       # these are the recorded real words of the agent, and the page says so
     main = html.split('<main class="page">', 1)[1].split("</main>", 1)[0]
-    main = main.replace('<a href="/">Launch board</a>', '<a href="index.html">Launch board</a>')
+    main = main.replace('<a href="/">Launch board</a>', '<a href="board-after.html">Launch board</a>')
     head = re.sub(r"<title>.*?</title>", f"<title>{escape(data['company'])} · Went Live</title>", head, count=1)
     return head + main + "</main>" + tail
 
@@ -143,8 +169,11 @@ def build(dest: Path) -> list[str]:
     hero = next(r for r in svc.db.list() if names[r["opportunity_id"]].startswith("Harbour"))
     hid = hero["id"]
     pages: dict[str, str] = {}
+    rest = [r for r in svc.db.list() if r["id"] != hid]
+    from_start = {r["id"]: f"card-{r['opportunity_id']}.html" for r in rest}                 # opened from step 1
+    from_after = {r["id"]: f"card-after-{r['opportunity_id']}.html" for r in rest}           # opened from step 5: back goes to the board after
 
-    pages["index.html"] = tile_links(clean(client.get("/").text), hid, "card.html")
+    pages["index.html"] = tile_links(clean(client.get("/").text), hid, "card.html", from_start)
     card = clean(client.get(f"/launch/{hid}").text)
     card = re.sub(r'<form[^>]*action="/launch/[^"]*/propose".*?</form>',
                   '<a class="btn primary" href="decide.html" data-testid="propose">Ask the AWS agent</a>', card, flags=re.S)
@@ -155,7 +184,7 @@ def build(dest: Path) -> list[str]:
     refused = client.post(f"/launch/{hid}/approve", data={"approver": " "}, headers={"Origin": HOST}, follow_redirects=True).text
     own = re.search(r'<div class="banner error" role="alert" data-testid="error">(.*?)</div>', refused, flags=re.S)
     assert own, "the app shows no message for an empty name"
-    decide = clean(client.get(f"/launch/{hid}").text)
+    decide = clean(client.get(f"/launch/{hid}").text, agent_box=AGENT_BOX)
     decide = re.sub(r'<form[^>]*data-testid="decide-form".*?</form>',
                     '<div class="inline-decide" data-testid="decide-form"><label for="approver">Your name</label>'
                     '<input id="approver" name="approver" value="" placeholder="Your name" autocomplete="name">'
@@ -169,7 +198,7 @@ def build(dest: Path) -> list[str]:
     receipt = receipt.replace(f'href="/launch/{hid}"', 'href="card.html"')                       # "The card" is step 2
     receipt = re.sub(r'(<dt>Approved by</dt><dd)>([^<]*)</dd>', r'\1 data-testid="approved-by">\2</dd>', receipt)
     pages["receipt.html"] = with_script(receipt)
-    pages["board-after.html"] = tile_links(clean(client.get("/").text), hid, "receipt.html")
+    pages["board-after.html"] = tile_links(clean(client.get("/").text), hid, "receipt.html", from_after)
 
     # the agent page: the card of the recorded real run, as text, through the app's own template and the same header and footer
     head, tail = chrome(pages["card.html"])
@@ -177,20 +206,31 @@ def build(dest: Path) -> list[str]:
 
     about = (head + '\n<h1>About this walk through</h1>\n<section class="panel" data-testid="about"><h2>What this is</h2>'
              '<p>This is a recorded walk through of Went Live. The pages were saved from the running app. The customer names are invented. '
-             'Step 6 is different: it shows, as text, the real AWS agent\'s answer from a real run on another deal, recorded on the evening '
-             'of 22 Dec 2026 in our own AWS account.</p>'
+             'Step 6 is different: it shows, as text, the real AWS agent\'s answer from a real run on another deal, recorded on 23 Dec 2026 (UTC) '
+             'in our own AWS account.</p>'
              '<p>The full app is in <a href="https://github.com/Midknight56/went-live" target="_blank" rel="noopener noreferrer">the repository</a>. '
              'It watches a customer\'s stack, writes the proof, asks the agent, and moves a deal to Launched '
              'only after a named person says yes.</p>'
              '</section>\n</main>' + tail)
-    pages["about.html"] = about
+    pages["about.html"] = re.sub(r"<title>.*?</title>", "<title>About this walk · Went Live</title>", about, count=1)
 
     for i, name in enumerate(NAMES):
+        board = "board-after.html" if i >= AFTER_APPROVAL else "index.html"       # from the approval on, the board is the one with the deal launched
         html = pages[name]
-        html = html.replace('href="/about"', 'href="about.html"').replace('<a class="brand" href="/">', '<a class="brand" href="index.html">')
-        html = html.replace('href="/"', 'href="index.html"')
-        html = add_bar(html, i)
+        html = html.replace('href="/about"', 'href="about.html"').replace('<a class="brand" href="/">', f'<a class="brand" href="{board}">')
+        html = html.replace('href="/"', f'href="{board}"').replace(" data-clock>", ">")
+        html = html.replace('<a class="brand" href="index.html">', f'<a class="brand" href="{board}">')      # the head of step 6 and About was saved before the approval        # the clock stands where the page was saved
+        html = with_script(add_bar(html, i))          # every page notes its own name, so About can send the reader back to it
         (dest / name).write_text(html, encoding="utf-8")
+    for r in rest:                  # the cards of the other deals, saved from the app at the state the walk starts with
+        saved = clean(client.get(f"/launch/{r['id']}").text)
+        for files, board in ((from_start, "index.html"), (from_after, "board-after.html")):
+            html = side_page(saved, names[r["opportunity_id"]], board)
+            html = html.replace('href="/about"', 'href="about.html"').replace('<a class="brand" href="/">', f'<a class="brand" href="{board}">')
+            html = html.replace('href="/"', f'href="{board}"')
+            html = re.sub(r"<title>.*?</title>", f"<title>{escape(names[r['opportunity_id']])} · Went Live</title>", html, count=1)
+            html = html.replace(" data-clock>", ">")
+            (dest / files[r["id"]]).write_text(with_script(html), encoding="utf-8")
     return NAMES
 
 

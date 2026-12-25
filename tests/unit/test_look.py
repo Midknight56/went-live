@@ -128,7 +128,7 @@ def test_board_arc_fill_matches_the_launched_count(world):
 def test_board_keeps_every_meter_line(world):
     svc, client = world
     text = text_of(client.get("/").text)
-    for line in ("2 launched in the last 365 days", "Next tier Select: 1 more launched",
+    for line in ("2 launched in the last 365 days", "Next tier Select: 1 more launched. The monthly amount is reached.",
                  "Counted from your records. AWS decides tiers.", "https://aws.amazon.com/partners/services-tiers/", "2026-12-19",
                  "ISV Accelerate: 2 of 5 launched"):
         assert line in text, line
@@ -157,13 +157,19 @@ def test_a_tile_carries_its_state_and_a_lamp(world):
 
 # ---- chips that tell the truth ----------------------------------------------
 
+def test_the_flow_drawing_names_the_button_ask_again():
+    svg = (ROOT / "docs" / "diagrams" / "flow.svg").read_text(encoding="utf-8")
+    assert "Ask again" in svg and "it makes a new request" in svg and ">Edit<" not in svg
+    assert not (ROOT / "docs" / "diagrams" / "flow.mmd").exists(), "the flow is drawn in flow.svg"
+
+
 def test_top_bar_chips_are_real_values(world):
     svc, client = world
     html = client.get("/").text
     assert re.search(r'data-testid="chip-clock"[^>]*>\s*UTC \d\d:\d\d:\d\d', html)
     assert re.search(r'data-testid="chip-catalog"[^>]*>[^<]*' + svc.settings.catalog, html)
     assert "connected" not in html.lower() and "system nominal" not in html.lower()
-    assert 'data-testid="chip-read"' in html and "Records read" in text_of(html)
+    assert 'data-testid="chip-read"' in html and "Deals loaded" in text_of(html) and "Records read" not in text_of(html)
 
 
 def test_the_read_chip_says_so_when_the_read_fails(world):
@@ -174,7 +180,7 @@ def test_the_read_chip_says_so_when_the_read_fails(world):
     svc.selling_client.list_opportunities = broken
     html = client.get("/").text
     chip = re.search(r'data-testid="chip-read".*?</span>', html, re.S).group(0)
-    assert "Read failed" in chip and "Records read" not in chip and "green" not in chip
+    assert "Deals not loaded" in chip and "Deals loaded" not in chip and "Read failed" not in chip and "green" not in chip
 
 
 def test_other_pages_show_the_clock_and_catalog_but_not_the_read_chip(world):
@@ -229,7 +235,18 @@ def test_showcase_keeps_the_same_customers_and_states(tmp_path, now):
 # ---- the two diagrams -------------------------------------------------------
 
 def test_architecture_diagram_box_has_no_sandbox_catalog_words():
-    assert "Sandbox catalog" not in (ROOT / "docs" / "diagrams" / "architecture.mmd").read_text(encoding="utf-8")
+    assert "Sandbox catalog" not in (ROOT / "docs" / "diagrams" / "architecture.svg").read_text(encoding="utf-8")
+    assert "Sandbox catalog" not in (ROOT / "docs" / "diagrams" / "flow.svg").read_text(encoding="utf-8")
+    assert not (ROOT / "docs" / "diagrams" / "architecture.mmd").exists(), "the architecture is drawn in architecture.svg"
+
+
+def test_architecture_picture_is_the_svg_drawn_at_1500_by_1000_twice_and_gallery_11_is_the_same_picture():
+    svg = (ROOT / "docs" / "diagrams" / "architecture.svg").read_text(encoding="utf-8")
+    assert 'viewBox="0 0 1500 1000"' in svg and "http" not in svg.replace("http://www.w3.org/2000/svg", "")
+    for text in ("Deploy role", "Client kit (pckit)", "A named person", "decision with a name", "Local database"):
+        assert text in svg, text
+    assert png_size(ROOT / "docs" / "pictures" / "architecture.png") == (3000, 2000)
+    assert png_size(ROOT / "docs" / "pictures" / "gallery" / "11-architecture.png") == (1500, 1000)
 
 
 def png_size(path):
@@ -240,7 +257,7 @@ def png_size(path):
 
 def test_flow_picture_is_tall_enough_for_a_gallery():
     width, height = png_size(ROOT / "docs" / "pictures" / "flow.png")
-    assert width / height <= 2.0, f"{width} x {height} is too wide"
+    assert (width, height) == (3000, 2000), f"{width} x {height}: the flow is drawn at 1500 x 1000, shown at 2 times"
     width, height = png_size(ROOT / "docs" / "pictures" / "architecture.png")
     assert width / height <= 3.8
 
@@ -289,13 +306,10 @@ def test_showcase_also_hides_the_mark_on_records_that_carry_it(showcase):
 
 
 def test_diagram_colours_are_theme_colours():
-    """The two pictures in the repo use the app's own colours: every colour in the diagram settings is a theme value."""
-    import json
+    """The two drawings in the repo use the app's own colours: every colour in them is a theme value."""
     root_block = re.search(r":root\s*\{(.*?)\}", CSS, re.S).group(1).lower()
     theme = set(re.findall(r"#[0-9a-f]{6}", root_block))
-    config = json.loads((ROOT / "docs" / "diagrams" / "mermaid.config.json").read_text(encoding="utf-8"))
-    used = {v.lower() for v in config["themeVariables"].values() if isinstance(v, str) and v.startswith("#")}
-    assert used and used <= theme, f"not in the theme: {sorted(used - theme)}"
     for name in ("architecture", "flow"):
-        text = (ROOT / "docs" / "diagrams" / f"{name}.mmd").read_text(encoding="utf-8").lower()
-        assert set(re.findall(r"#[0-9a-f]{6}", text)) <= theme, name
+        text = (ROOT / "docs" / "diagrams" / f"{name}.svg").read_text(encoding="utf-8").lower()
+        used = set(re.findall(r"#[0-9a-f]{6}", text))
+        assert used and used <= theme, f"{name}: not in the theme: {sorted(used - theme)}"

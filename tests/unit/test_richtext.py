@@ -48,6 +48,7 @@ def test_long_answers_show_eight_lines_and_a_show_all_control():
     text = "\n".join(f"line {i}" for i in range(1, 13))
     out = html(text)
     assert "<details" in out and "Show all" in out
+    assert '<span class="when-open">Show less</span>' in out and '<span class="when-closed">Show all (4 more lines)</span>' in out
     before, after = out.split("<details", 1)
     assert "line 8" in before and "line 9" not in before and "line 12" in after
 

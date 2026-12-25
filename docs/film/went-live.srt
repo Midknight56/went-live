@@ -24,7 +24,7 @@ That left thousands of outdated records and an inaccurate pipeline.
 
 7
 00:00:29,600 --> 00:00:34,000
-Went Live fixes that. It starts at your pipeline.
+Went Live updates the deal at go live. It starts at your deploy pipeline.
 
 8
 00:00:34,200 --> 00:00:39,000
@@ -36,7 +36,7 @@ The deal lands on the board under Not live.
 
 10
 00:00:43,800 --> 00:00:48,600
-This one is a real stack, in our own AWS account.
+A second deal: a real stack, in our own AWS account.
 
 11
 00:00:48,800 --> 00:00:54,800
@@ -80,7 +80,7 @@ AWS also needs a valid solution. Went Live cannot add that, so it says so.
 
 21
 00:01:46,400 --> 00:01:51,400
-Next, a deal that already has its solution, so it can go all the way.
+Next, a deal that already has its solution.
 
 22
 00:01:51,600 --> 00:01:55,400
@@ -92,7 +92,7 @@ You type your name and press Approve.
 
 24
 00:01:59,400 --> 00:02:05,400
-Went Live writes the change to Partner Central, then reads the deal back.
+Went Live writes the change, then reads the deal back.
 
 25
 00:02:05,600 --> 00:02:10,400
@@ -104,7 +104,7 @@ The receipt carries the LAUNCHED stamp, the time and the proof.
 
 27
 00:02:16,000 --> 00:02:20,000
-The tier meter counts one more launched deal.
+The tier meter counts one more launched deal, and its monthly amount.
 
 28
 00:02:20,200 --> 00:02:24,600
@@ -116,7 +116,7 @@ The receipt lists every field it changed, before and after.
 
 30
 00:02:31,400 --> 00:02:37,400
-We checked 3, 20, 50, 5 and 15 against AWS's own pages today. All 5 match.
+On 25 December we checked 3, 20, 50, 5 and 15 on AWS's own pages. All 5 match.
 
 31
 00:02:37,600 --> 00:02:42,800

@@ -12,8 +12,9 @@ Every run below used our own second AWS account for the customer's stack (stack 
 | 8 | 23 Dec | The film take, stopped by a recorder fault | 1 | 1 | 32 |
 | 9 | 23 Dec | The same, stopped by a recorder fault | 1 | 1 | 32 |
 | 10 | 23 Dec | The same, stopped by a recorder fault | 1 | 1 | 34 |
-| 11 | 23 Dec | The same: the take used in the film | 1 | 1 | 36 |
+| 11 | 23 Dec | The same: the take used in the first two cuts | 1 | 1 | 36 |
+| 12 | 25 Dec | The take used in the third cut (Orchard Row, on the final app copy) | 1 | 1 | 34 |
 
-Total: 11 stacks, 10 agent messages, about 260 counted AWS API calls. One read of the solution list on 23 Dec returned 0 solutions. The tier numbers were read from AWS's own pages by `tools/outside_check.py` on 23 Dec (5 of 5 matched).
+Total: 12 stacks, 11 agent messages, about 290 counted AWS API calls. One read of the solution list on 23 Dec returned 0 solutions. The tier numbers were read from AWS's own pages by `tools/outside_check.py` on 25 Dec (5 of 5 matched, HTTP 200 on all five); the result file `docs/outside-check.json` carries that date, and caption 30 of the film says "On 25 December".
 
-After 23 Dec: no AWS account call, no stack, no agent message. The second cut of the film (25 Dec 2026) keeps the real block (0:44 to 1:46) from the first cut and makes the other shots again: on the in memory copy, in a terminal that runs `wentlive notify` and `wentlive status` on the local record, and in a browser that reads three public AWS pages (the Services Partner Tiers page, the ISV Accelerate page and one partner story) without a login.
+After run 12 (25 Dec): no more AWS account call, no stack, no agent message. In the third cut of the film (25 Dec 2026) the real block is 0:43.8 to 1:46.4 (shots S4 to S9, captions 10 to 20): it is run 12. Everything else runs on the in memory copy (the board, the decision, the receipt, the meter and the closing board), in a terminal that runs `wentlive notify` and `wentlive status` on the local record, and in a browser that reads three public AWS pages (the Services Partner Tiers page, the ISV Accelerate page and one partner story) without a login.

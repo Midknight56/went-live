@@ -16,7 +16,7 @@
   </div>
   <div class="chips" role="group" aria-label="Status">
     {% if catalog %}<span class="chip" data-testid="chip-catalog">Catalog {{ catalog }}</span>{% endif %}
-    {% if read_ok is not none %}<span class="chip" data-testid="chip-read">{% if read_ok %}<i class="lamp green" aria-hidden="true"></i>Records read{% else %}<i class="lamp amber" aria-hidden="true"></i>Read failed{% endif %}</span>{% endif %}
+    {% if read_ok is not none %}<span class="chip" data-testid="chip-read">{% if read_ok %}<i class="lamp green" aria-hidden="true"></i>Deals loaded{% else %}<i class="lamp amber" aria-hidden="true"></i>Deals not loaded{% endif %}</span>{% endif %}
     <span class="chip" data-testid="chip-clock" data-clock>UTC {{ utc_now }}</span>
   </div>
 </header>

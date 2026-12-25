@@ -18,6 +18,28 @@ WINDOW_DAYS = 365
 NOTE = "Counted from your records. AWS decides tiers."
 
 
+def money_text(value) -> str:
+    return f"${Decimal(str(value)):,.2f}"
+
+
+def next_tier_line(next_tier: dict) -> str:
+    """The line under the meter that says what is still open for the next tier. The board and the command line use this one function."""
+    name, launched, money = next_tier["name"], next_tier["launched_gap"], next_tier["mrr_gap"]
+    if launched and money:
+        return f"Next tier {name}: {launched} more launched and {money_text(money)} more a month."
+    if launched:
+        return f"Next tier {name}: {launched} more launched. The monthly amount is reached."
+    if money:
+        return f"Next tier {name}: {money_text(money)} more a month. The number of launched deals is reached."
+    return f"The deal numbers for {name} are reached. AWS decides tiers."
+
+
+def launched_lane_note(launched: int) -> str:
+    """What the empty Launched lane says. The meter counts launched deals from the whole account, not only the ones Went Live moved."""
+    first = "No deal launched through Went Live yet."
+    return first + (" The meter counts every launched deal in your account." if launched else "")
+
+
 @dataclass
 class Meter:
     launched: int

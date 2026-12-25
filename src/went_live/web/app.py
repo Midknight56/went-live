@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import re
 import threading
-from decimal import Decimal
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -24,7 +23,7 @@ DEFAULT_HOSTS = ("127.0.0.1", "localhost")
 
 
 def money(value) -> str:
-    return f"${Decimal(str(value)):,.2f}"
+    return tiers.money_text(value)
 
 
 _WHOLE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{4}\u2022+\d{4}")
@@ -41,6 +40,8 @@ def create_app(services: Services, port: int = 8767, allowed_hosts: tuple[str, .
     app = FastAPI(title="Went Live", docs_url=None, redoc_url=None, openapi_url=None)
     templates = Jinja2Templates(directory=str(HERE / "templates"))
     templates.env.filters["money"] = money
+    templates.env.filters["next_tier_line"] = tiers.next_tier_line
+    templates.env.filters["launched_lane_note"] = tiers.launched_lane_note
     templates.env.filters["agent_html"] = richtext.render
     templates.env.filters["keepwhole"] = keepwhole
     templates.env.filters["dotbreak"] = lambda text: Markup(str(escape(text)).replace(".", ".<wbr>"))

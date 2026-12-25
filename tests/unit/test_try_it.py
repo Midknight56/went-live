@@ -89,14 +89,14 @@ def test_only_step_six_carries_agent_words_and_they_are_the_recorded_real_ones(f
 def test_step_six_says_in_its_own_banner_that_it_is_a_real_run_on_another_deal(folder):
     html = (folder / "agent.html").read_text(encoding="utf-8")
     banner = text_of(re.search(r'<nav class="walk".*?</nav>', html, re.S).group(0))
-    assert "real answer from AWS's agent" in banner and "22 Dec 2026" in banner and "another deal" in banner
+    assert "real answer from AWS's agent" in banner and "23 Dec 2026 (UTC)" in banner and "another deal" in banner
     assert "says what is still missing" in banner
 
 
 def test_the_receipt_links_go_to_the_card_and_the_start(folder):
     html = (folder / "receipt.html").read_text(encoding="utf-8")
     assert re.search(r'<a href="card.html">The card</a>', html)
-    assert '<a class="brand" href="index.html">' in html
+    assert '<a class="brand" href="board-after.html">' in html          # after the approval the logo goes to the board with the deal launched
     assert 'href="decide.html">The card' not in html
 
 
@@ -144,6 +144,7 @@ def test_the_card_opens_the_decision_and_the_decision_banner_names_the_next_act(
     decide = (folder / "decide.html").read_text(encoding="utf-8")
     banner = text_of(re.search(r'<nav class="walk".*?</nav>', decide, re.S).group(0))
     assert "The agent has read the proof and asks for your yes. Type your name and press Approve." in banner
+    assert "step 6" not in banner
 
 
 def test_the_name_box_is_empty_and_the_message_for_an_empty_name_is_the_apps_own(folder):
@@ -187,4 +188,91 @@ def test_a_record_hash_that_holds_twelve_digits_in_a_row_is_not_taken_for_an_acc
 
 def test_the_walk_does_not_show_the_refusal_warning_because_its_deal_has_nothing_open(folder):
     for name in ("card.html", "decide.html"):
-        assert "AWS can refuse Launched" not in text_of((folder / name).read_text(encoding="utf-8")), name
+        assert "AWS still needs what the amber box lists" not in text_of((folder / name).read_text(encoding="utf-8")), name
+
+
+SIDE = {"O16579404": "Northgate Freight", "O16579405": "Brightwater Clinics", "O16579406": "Pinecrest Outfitters"}
+
+
+def tiles_of(html):
+    return re.findall(r'<a class="tile" href="([^"]+)"', html)
+
+
+def test_every_tile_on_both_boards_opens_a_page_of_its_own(folder):
+    for board, hero_target, prefix in (("index.html", "card.html", "card-"), ("board-after.html", "receipt.html", "card-after-")):
+        links = tiles_of((folder / board).read_text(encoding="utf-8"))
+        assert len(links) == 4 and hero_target in links, board
+        assert sorted(l for l in links if l != hero_target) == sorted(f"{prefix}{o}.html" for o in SIDE), board
+        assert all((folder / l).exists() for l in links)
+        assert not re.search(r'<div class="tile"', (folder / board).read_text(encoding="utf-8")), board
+
+
+def test_the_page_of_another_deal_has_one_banner_one_button_and_no_dead_control(folder):
+    for opp, company in SIDE.items():
+        for page, board in ((f"card-{opp}.html", "index.html"), (f"card-after-{opp}.html", "board-after.html")):
+            html = (folder / page).read_text(encoding="utf-8")
+            assert company.upper() in html.upper()
+            banner = text_of(re.search(r'<nav class="walk".*?</nav>', html, re.S).group(0))
+            assert "This walk goes on with Harbour Loom Foods. In the app every deal opens like this one." in banner
+            assert html.count('data-testid="back-to-board"') == 1 and f'href="{board}" data-testid="back-to-board">Back to the board</a>' in html
+            assert "<form" not in html and "<button" not in html
+            other = "board-after.html" if board == "index.html" else "index.html"
+            assert f'href="{other}"' not in html, f"{page} sends the reader to an older or newer board"
+            assert "Written by the AWS agent" not in html
+
+
+def test_a_deal_that_has_proof_says_where_the_ask_button_would_be(folder):
+    assert "In the app you ask the AWS agent here." in text_of((folder / "card-O16579404.html").read_text(encoding="utf-8"))
+    assert "ask the AWS agent here" not in text_of((folder / "card-O16579406.html").read_text(encoding="utf-8"))
+
+
+ONCE = "In the app you can press Ask the AWS agent here. Nothing is sent to it before AWS approves the deal."
+
+
+def test_the_page_of_a_deal_that_aws_has_not_approved_says_it_in_one_box(folder):
+    for name in ("card-O16579405.html", "card-after-O16579405.html"):
+        text = text_of((folder / name).read_text(encoding="utf-8"))
+        assert text.count(ONCE) == 1 and "Nothing can be sent until AWS approves it." not in text, name
+        assert "In the app you ask the AWS agent here." not in text, name
+
+
+def test_the_decision_page_has_a_box_where_the_agents_words_stand_and_it_links_to_step_six(folder):
+    html = (folder / "decide.html").read_text(encoding="utf-8")
+    box = re.search(r'<section[^>]*data-testid="agent-placeholder".*?</section>', html, re.S)
+    assert box, "no box in the place of the agent's words"
+    said = re.sub(r"\s+([.,])", r"\1", text_of(box.group(0)))
+    assert ("In the app the AWS agent's answer stands here. This walk writes no words in the agent's name. "
+            "A real answer, about another deal, is on step 6.") in said
+    assert 'href="agent.html"' in box.group(0)
+    assert "Written by the AWS agent" not in html
+
+
+def test_the_about_page_has_its_own_title(folder):
+    assert "<title>About this walk · Went Live</title>" in (folder / "about.html").read_text(encoding="utf-8")
+
+
+def test_step_six_says_recorded_run_not_waiting_for_your_yes_and_one_date_everywhere(folder):
+    agent = (folder / "agent.html").read_text(encoding="utf-8")
+    assert "Recorded run" in text_of(agent) and "Waiting for your yes" not in text_of(agent)
+    assert "23 Dec 2026 (UTC)" in text_of((folder / "about.html").read_text(encoding="utf-8"))
+    for page in folder.glob("*.html"):
+        assert "22 Dec" not in text_of(page.read_text(encoding="utf-8")), page.name
+
+
+def test_no_page_of_the_walk_has_a_clock_that_ticks(folder):
+    for page in folder.glob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        assert "data-clock" not in html, page.name
+        assert re.search(r'data-testid="chip-clock">UTC \d\d:\d\d:\d\d<', html), page.name
+
+
+AFTER = ("receipt.html", "board-after.html", "agent.html", "about.html", "card-after-O16579404.html", "card-after-O16579405.html", "card-after-O16579406.html")
+
+
+def test_after_the_approval_the_logo_and_the_board_link_go_to_the_board_after(folder):
+    for name in AFTER:
+        html = (folder / name).read_text(encoding="utf-8")
+        assert re.search(r'<a class="brand" href="board-after.html">', html), name
+        assert 'href="index.html"' not in re.sub(r'<nav class="walk".*?</nav>', "", html, flags=re.S), name
+    for name in ("index.html", "card.html", "decide.html"):
+        assert '<a class="brand" href="index.html">' in (folder / name).read_text(encoding="utf-8"), name
