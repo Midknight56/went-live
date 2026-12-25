@@ -84,5 +84,6 @@ def render(text: str | None) -> Markup:
         return Markup(_blocks(lines))
     cut = filled[SHOWN_LINES - 1] + 1
     rest = len(filled) - SHOWN_LINES
-    return Markup(_blocks(lines[:cut]) + f'<details class="show-all"><summary><span class="when-closed">Show all ({rest} more lines)</span><span class="when-open">Show less</span></summary>'
+    more = f"{rest} more line" + ("" if rest == 1 else "s")
+    return Markup(_blocks(lines[:cut]) + f'<details class="show-all"><summary><span class="when-closed">Show all ({more})</span><span class="when-open">Show less</span></summary>'
                   + _blocks(lines[cut:]) + "</details>")

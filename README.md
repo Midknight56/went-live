@@ -30,7 +30,7 @@ The trigger is the customer's own stack, not a person remembering. The deal move
 
 Two diagrams show the systems and the one approval point: [architecture](https://github.com/Midknight56/went-live/blob/main/docs/pictures/architecture.png) and [flow](https://github.com/Midknight56/went-live/blob/main/docs/pictures/flow.png). The flow has four zones: when the stack goes live, before the yes, after the yes and after the launch. Before the yes, Went Live changes no Partner Central record: it reads the deal, uploads the proof file to our own S3 bucket and sends the agent one message that says not to change anything. The Launched update is written only after the yes. The film is linked at the top. Built from 21 to 25 December 2026.
 
-Film (2:49): https://www.youtube.com/watch?v=_iN9BoJyzUo
+Film (2:49): https://www.youtube.com/watch?v=xSJr7nrz2HA
 
 Try it in the browser, no login, nothing to install: https://went-live-walk.pages.dev/
 
