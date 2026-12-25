@@ -3,10 +3,10 @@ login, no AWS account and no network. Every page is saved from the running app (
 
 Usage: python tools/build_try_it.py <folder>
 
-The agent's answer is not made by this tool. Step 3 shows, as text, the card of a real run on another deal, recorded in our
+The agent's answer is not made by this tool. Step 6 shows, as text, the card of a real run on another deal, recorded in our
 own AWS account and written out in docs/recorded/real-run-2026-12-22.json (the picture of it is docs/pictures/real-agent-card.png).
 The saved pages of the deal that the walk follows leave out the agent's text block, so the only agent words in the walk are the
-recorded real ones, on step 3, and the page says so."""
+recorded real ones, on step 6, and the page says so."""
 from __future__ import annotations
 
 import json
@@ -36,14 +36,15 @@ OUTSIDE = ("https://aws.amazon.com/", "https://docs.aws.amazon.com/", "https://g
 HOST = "http://127.0.0.1:8767"
 
 STEPS = [
-    ("index.html", "The launch board", "A deploy finished and a customer's stack is live. The deal waits under Proof ready. Open it."),
+    ("index.html", "The launch board", "A deploy finished and a customer's stack is live. The deal waits under Proof ready. Open it. "
+     "The meter counts 2 deals launched earlier."),
     ("card.html", "The card", "The card holds the proof of go live and every field before and after. Ask the AWS agent."),
-    ("agent.html", "The agent's answer", "This answer is from a real run on another deal, Live Card Orchard, in our own AWS account. "
-     "The same: the proof, the question to the agent and the label on its words. What differs: that deal had no valid solution, "
-     "so the agent lists one as not met. Go on to the decision."),
-    ("decide.html", "Your decision", "Nothing is written until a named person says yes. Press Approve."),
+    ("decide.html", "Your decision", "The agent has read the proof and asks for your yes. Type your name and press Approve."),
     ("receipt.html", "The receipt", "Went Live wrote the change and read the deal back. The receipt carries the stamp."),
-    ("board-after.html", "The board after", "The deal sits under Launched and the tier meter counts it."),
+    ("board-after.html", "The board after", "The deal sits under Launched and the tier meter counts it. "
+     "3 launched now: the 2 earlier ones and this one."),
+    ("agent.html", "A real answer from the agent", "One real answer from AWS's agent, from our run on 22 Dec 2026, about another deal. "
+     "It says what is still missing."),
     ("about.html", "About this walk through", "What this is."),
 ]
 NAMES = [s[0] for s in STEPS]
@@ -86,8 +87,12 @@ def chrome(html: str):
 def walk_bar(index: int) -> str:
     name, title, line = STEPS[index]
     prev_link = f'<a class="btn" href="{NAMES[index - 1]}">Back</a>' if index else ""
-    next_link = f'<a class="btn primary" href="{NAMES[index + 1]}" data-testid="next">Next</a>' if index < len(STEPS) - 1 else \
-        '<a class="btn primary" href="index.html" data-testid="next">Start again</a>'
+    if name == "decide.html":       # no Next here: the only way on is the Approve button, and it needs a name
+        next_link = '<a class="btn primary" href="#decide-title" data-testid="go-decision">Go to your decision</a>'
+    elif index < len(STEPS) - 1:
+        next_link = f'<a class="btn primary" href="{NAMES[index + 1]}" data-testid="next">Next</a>'
+    else:
+        next_link = '<a class="btn primary" href="index.html" data-testid="next">Start again</a>'
     return (f'<nav class="walk" aria-label="Recorded walk through" data-testid="walk"><span class="step">Step {index + 1} of {len(STEPS)}: '
             f'{title}</span><span class="walk-line">{line}</span>{prev_link}{next_link}</nav>\n')
 
@@ -142,15 +147,19 @@ def build(dest: Path) -> list[str]:
     pages["index.html"] = tile_links(clean(client.get("/").text), hid, "card.html")
     card = clean(client.get(f"/launch/{hid}").text)
     card = re.sub(r'<form[^>]*action="/launch/[^"]*/propose".*?</form>',
-                  '<a class="btn primary" href="agent.html" data-testid="propose">Ask the AWS agent</a>', card, flags=re.S)
+                  '<a class="btn primary" href="decide.html" data-testid="propose">Ask the AWS agent</a>', card, flags=re.S)
     pages["card.html"] = card.replace('href="/"', 'href="index.html"')
 
     agent_steps.propose(svc, hid)
+    # what the app itself says when Approve is pressed with an empty name: the page stays and shows this banner
+    refused = client.post(f"/launch/{hid}/approve", data={"approver": " "}, headers={"Origin": HOST}, follow_redirects=True).text
+    own = re.search(r'<div class="banner error" role="alert" data-testid="error">(.*?)</div>', refused, flags=re.S)
+    assert own, "the app shows no message for an empty name"
     decide = clean(client.get(f"/launch/{hid}").text)
     decide = re.sub(r'<form[^>]*data-testid="decide-form".*?</form>',
                     '<div class="inline-decide" data-testid="decide-form"><label for="approver">Your name</label>'
-                    '<input id="approver" name="approver" value="Dana Reyes" autocomplete="name">'
-                    '<p class="warn-text" data-testid="name-needed" role="alert" hidden>Type a name first. Nothing is written without one.</p>'
+                    '<input id="approver" name="approver" value="" placeholder="Your name" autocomplete="name">'
+                    f'<div class="banner error" role="alert" data-testid="name-needed" hidden>{own.group(1)}</div>'
                     '<div class="actions"><a class="btn primary" href="receipt.html" data-testid="approve" data-walk="approve">Approve</a></div></div>',
                     decide, flags=re.S)
     pages["decide.html"] = with_script(decide.replace('href="/"', 'href="index.html"'))
@@ -168,12 +177,12 @@ def build(dest: Path) -> list[str]:
 
     about = (head + '\n<h1>About this walk through</h1>\n<section class="panel" data-testid="about"><h2>What this is</h2>'
              '<p>This is a recorded walk through of Went Live. The pages were saved from the running app. The customer names are invented. '
-             'Step 3 is different: it shows, as text, the real AWS agent\'s answer from a real run on another deal, recorded on the evening '
+             'Step 6 is different: it shows, as text, the real AWS agent\'s answer from a real run on another deal, recorded on the evening '
              'of 22 Dec 2026 in our own AWS account.</p>'
              '<p>The full app is in <a href="https://github.com/Midknight56/went-live" target="_blank" rel="noopener noreferrer">the repository</a>. '
              'It watches a customer\'s stack, writes the proof, asks the agent, and moves a deal to Launched '
              'only after a named person says yes.</p>'
-             '<p><a class="btn" href="index.html">Back to the start</a></p></section>\n</main>' + tail)
+             '</section>\n</main>' + tail)
     pages["about.html"] = about
 
     for i, name in enumerate(NAMES):

@@ -4,12 +4,12 @@
   var approve = document.querySelector('[data-walk="approve"]');
   if (approve) {
     var box = document.getElementById("approver");
-    var need = document.querySelector('[data-testid="name-needed"]');
+    var need = document.querySelector('[data-testid="name-needed"]');   // the app's own message for an empty name, saved with the page
     approve.addEventListener("click", function (event) {
       var name = (box.value || "").trim();
       if (!name) {
         event.preventDefault();
-        if (need) { need.hidden = false; }
+        if (need) { need.hidden = false; need.scrollIntoView({ block: "nearest" }); }
         box.focus();
         return;
       }

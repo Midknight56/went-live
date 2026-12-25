@@ -8,7 +8,7 @@ Went Live is for the partner manager who owns co-sell deals.
 
 3
 00:00:10,800 --> 00:00:14,800
-AWS counts only launched deals toward partner tiers.
+AWS counts launched deals toward partner tiers.
 
 4
 00:00:15,000 --> 00:00:19,400
@@ -36,11 +36,11 @@ The deal lands on the board under Not live.
 
 10
 00:00:43,800 --> 00:00:48,600
-This is a real stack in our own AWS account.
+This one is a real stack, in our own AWS account.
 
 11
 00:00:48,800 --> 00:00:54,800
-Went Live watches it. Nothing goes to AWS while it is not live.
+Went Live watches it. The deal does not change while it is not live.
 
 12
 00:00:55,000 --> 00:01:00,200
@@ -68,7 +68,7 @@ Its words sit under a label: written by the AWS agent, check it.
 
 18
 00:01:29,000 --> 00:01:33,800
-Every field shows before and after. The stage becomes Launched.
+Each field it changes shows before and after. The stage becomes Launched.
 
 19
 00:01:34,000 --> 00:01:39,200
@@ -84,7 +84,7 @@ Next, a deal that already has its solution, so it can go all the way.
 
 22
 00:01:51,600 --> 00:01:55,400
-Nothing is written until a named person says yes.
+The deal does not change until a named person says yes.
 
 23
 00:01:55,600 --> 00:01:59,200

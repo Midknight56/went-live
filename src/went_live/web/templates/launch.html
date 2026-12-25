@@ -116,7 +116,7 @@
   {% if c.can_decide %}
   <section class="panel" aria-labelledby="decide-title">
     <h2 id="decide-title">Your decision</h2>
-    <p>{% if c.route == "agent" %}The agent asks to write this change.{% else %}Went Live would send this change itself.{% endif %} Nothing is written until you say yes.</p>
+    <p>{% if c.route == "agent" %}The agent asks to write this change.{% else %}Went Live would send this change itself.{% endif %} The deal is not changed until you say yes.</p>
     {% if c.blockers %}<p data-testid="refusal-warning">AWS can refuse Launched while the points in the amber box are open. If you approve now and AWS refuses, the deal is not marked Launched and the card shows why.</p>{% endif %}
     <form method="post" class="busy-form" data-testid="decide-form">
       <label for="approver">Your name</label>

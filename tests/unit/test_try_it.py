@@ -69,7 +69,7 @@ def test_no_label_word_on_any_page_but_the_about_part_may_say_invented(folder):
     assert "invented" not in " ".join(text_of(p.read_text(encoding="utf-8")) for p in folder.glob("*.html") if p.name != "about.html").lower()
 
 
-def test_only_step_three_carries_agent_words_and_they_are_the_recorded_real_ones(folder):
+def test_only_step_six_carries_agent_words_and_they_are_the_recorded_real_ones(folder):
     for page in folder.glob("*.html"):
         html = page.read_text(encoding="utf-8")
         if page.name == "agent.html":
@@ -78,7 +78,7 @@ def test_only_step_three_carries_agent_words_and_they_are_the_recorded_real_ones
         assert 'class="ai"' not in html, page.name
     html = (folder / "agent.html").read_text(encoding="utf-8")
     text = text_of(html)
-    assert "<img" not in html, "step 3 is text, not a picture"
+    assert "<img" not in html, "step 6 is text, not a picture"
     assert "Written by the AWS agent. Check it." in text
     for words in ("Requirements met", "Requirements not met", "Note on stage jump", "I will not change the opportunity until you approve."):
         assert words in text, words
@@ -86,11 +86,11 @@ def test_only_step_three_carries_agent_words_and_they_are_the_recorded_real_ones
     assert "Live Card Orchard" in text and "Harbour" not in text
 
 
-def test_step_three_says_in_its_own_banner_that_it_is_a_real_run_on_another_deal(folder):
+def test_step_six_says_in_its_own_banner_that_it_is_a_real_run_on_another_deal(folder):
     html = (folder / "agent.html").read_text(encoding="utf-8")
     banner = text_of(re.search(r'<nav class="walk".*?</nav>', html, re.S).group(0))
-    assert "real run on another deal" in banner and "Live Card Orchard" in banner
-    assert "same" in banner and "differs" in banner
+    assert "real answer from AWS's agent" in banner and "22 Dec 2026" in banner and "another deal" in banner
+    assert "says what is still missing" in banner
 
 
 def test_the_receipt_links_go_to_the_card_and_the_start(folder):
@@ -117,12 +117,45 @@ def test_the_name_box_takes_a_name_and_the_receipt_has_a_place_for_it(folder):
     assert (folder / "walk.js").exists()
 
 
-def test_the_walk_has_a_next_link_on_every_page_and_ends_where_it_started(folder):
-    order = ["index.html", "card.html", "agent.html", "decide.html", "receipt.html", "board-after.html", "about.html"]
+def test_the_walk_has_a_next_link_on_every_page_but_the_decision_and_ends_where_it_started(folder):
+    order = ["index.html", "card.html", "decide.html", "receipt.html", "board-after.html", "agent.html", "about.html"]
     for i, name in enumerate(order):
         html = (folder / name).read_text(encoding="utf-8")
+        if name == "decide.html":
+            assert 'data-testid="next"' not in html
+            assert 'href="#decide-title" data-testid="go-decision">Go to your decision</a>' in html
+            continue
         nxt = re.search(r'<a class="btn primary" href="([^"]+)" data-testid="next">', html).group(1)
         assert nxt == (order[i + 1] if i + 1 < len(order) else "index.html")
+
+
+def test_the_walk_banners_say_why_the_meter_counts_two_and_then_three(folder):
+    first = text_of(re.search(r'<nav class="walk".*?</nav>', (folder / "index.html").read_text(encoding="utf-8"), re.S).group(0))
+    assert "The meter counts 2 deals launched earlier." in first
+    after = text_of(re.search(r'<nav class="walk".*?</nav>', (folder / "board-after.html").read_text(encoding="utf-8"), re.S).group(0))
+    assert "3 launched now: the 2 earlier ones and this one." in after
+    for name in ("index.html", "board-after.html"):
+        assert "earlier" not in text_of(re.sub(r'<nav class="walk".*?</nav>', "", (folder / name).read_text(encoding="utf-8"), flags=re.S)), name
+
+
+def test_the_card_opens_the_decision_and_the_decision_banner_names_the_next_act(folder):
+    card = (folder / "card.html").read_text(encoding="utf-8")
+    assert re.search(r'<a class="btn primary" href="decide.html" data-testid="propose">Ask the AWS agent</a>', card)
+    decide = (folder / "decide.html").read_text(encoding="utf-8")
+    banner = text_of(re.search(r'<nav class="walk".*?</nav>', decide, re.S).group(0))
+    assert "The agent has read the proof and asks for your yes. Type your name and press Approve." in banner
+
+
+def test_the_name_box_is_empty_and_the_message_for_an_empty_name_is_the_apps_own(folder):
+    decide = (folder / "decide.html").read_text(encoding="utf-8")
+    assert re.search(r'<input id="approver" name="approver" value="" placeholder="Your name"', decide)
+    assert "Dana" not in decide
+    assert re.search(r'data-testid="name-needed" hidden>\s*Say who decided', decide)
+
+
+def test_the_about_page_has_one_button_that_starts_again(folder):
+    html = (folder / "about.html").read_text(encoding="utf-8")
+    assert html.count('data-testid="next"') == 1 and "Back to the start" not in html and html.count("Start again") == 1
 
 
 def test_the_folder_holds_no_account_number_secret_or_local_path(folder):

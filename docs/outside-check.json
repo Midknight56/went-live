@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-25",
   "what": "The 5 tier numbers in src/went_live/tiers.yaml against the exact strings on AWS's own pages, read live that day.",
   "total": 5,
   "matched": 5,
